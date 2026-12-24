@@ -1,7 +1,9 @@
 # Machine Learning Dojo
 
 > **Standing on the shoulders of giants.**  
-> 面向具备基础数学与编程能力学习者的开源机器学习实操工作台：以 **39 项经典论文与权威教材**为理论源头，在 **6 组全量真实公开基准数据集**上用纯 Python / NumPy 手写 **15 个核心算法模块**，并基于开源可视化组件实时渲染模型内部计算过程。
+> **中文** · [English](README.en.md) · [在线免安装工作台 (GitHub Pages)](https://yuze-li2026.github.io/machine-learning-dojo/)
+
+面向具备基础数学与编程能力学习者的开源机器学习实操工作台：以 **39 项经典论文与权威教材**为理论源头，在 **6 组全量真实公开基准数据集**上用纯 Python / NumPy 手写 **15 个核心算法模块**，并基于开源可视化组件实时渲染模型内部计算过程。
 
 [![Live Demo](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages%20(Pyodide)-0f766e.svg)](https://yuze-li2026.github.io/machine-learning-dojo/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
@@ -86,6 +88,28 @@ python dojo.py test 01
 python dojo.py check-links
 npm run verify
 ```
+
+---
+
+## 适用人群与学习场景
+
+- 具备基础线性代数、微积分、概率论与 Python 编程能力，希望**不依赖黑盒框架、从零推导出手写实现**机器学习与现代 Transformer / Micro-GPT 核心模块的同学。
+- 正在自学 **Stanford CS229**、**ISLP / ESLII**、**Bishop PRML**、**Goodfellow Deep Learning** 或 **Karpathy `micrograd` / `nanoGPT`**，需要配套真实数据集与自动化数学校验实验台的自学者。
+- 高校机器学习课程助教或授课教师，需要开箱即用的浏览器端（Pyodide WebAssembly）或本地纯 NumPy 实验平台。
+
+---
+
+## 关联开源 CS & AI 自学体系
+
+本项目与以下开源自学仓库构成从**数学基础 → 算法数据结构 → 统计学习 → 现代机器学习与大模型核心**的完整路线：
+
+| 学习阶段 | 开源仓库 | 核心内容与形态 |
+|---|---|---|
+| 数学基础 | [discrete-mathematics](https://github.com/Yuze-Li2026/discrete-mathematics) | MIT 6.042J 离散数学 25 讲中文讲义、速查表、习题与 Python 校验脚本 |
+| 数学基础 | [linear-algebra-map](https://github.com/Yuze-Li2026/linear-algebra-map) | MIT 18.06（Gilbert Strang）线性代数 30 篇 Obsidian 知识图谱与前置依赖有向图 |
+| 算法与数据结构 | [algorithm-atlas](https://github.com/Yuze-Li2026/algorithm-atlas) | DivCon 交互式算法学习图谱（12 分支、135 知识点、间隔复习、Web / Android / Windows） |
+| 统计学习 | [stat-learning-numpy](https://github.com/Yuze-Li2026/stat-learning-numpy) | 李航《统计学习方法》（第 2 版）19 章纯 NumPy 从零复现、推导笔记与测试套件 |
+| 现代 ML 与 LLM | **machine-learning-dojo**（本仓库） | 15 个递进式纯 NumPy 实操单元（线性回归至 Micro-GPT）与实时内部计算可视化 |
 
 ---
 

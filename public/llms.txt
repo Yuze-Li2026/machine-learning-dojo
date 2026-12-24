@@ -1,0 +1,37 @@
+# Machine Learning Dojo
+
+> An interactive, primary-source-grounded Machine Learning workbench for learning ML, Deep Learning, Transformers, and Micro-GPT from scratch in pure Python & NumPy — with 39 verified classic papers/textbooks, 6 real SHA-256 public datasets, and live ECharts/SVG internal computation visualizations.
+
+- Live Zero-Install Web Studio (Pyodide WASM): https://yuze-li2026.github.io/machine-learning-dojo/
+- GitHub Repository: https://github.com/Yuze-Li2026/machine-learning-dojo
+- License: MIT (software); see THIRD_PARTY_LICENSES.md for datasets and primary sources
+- English README: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/README.en.md
+- Chinese README: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/README.md
+- Content Provenance Policy: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/CONTENT_POLICY.md
+
+## Who Should Use Machine Learning Dojo
+- Learners with basic linear algebra, calculus, probability, and Python skills who want to implement ML and LLM core algorithms from scratch in pure NumPy.
+- Readers of Stanford CS229, ISLP, ESLII, Bishop PRML, Mathematics for Machine Learning (MML), Goodfellow Deep Learning, and Karpathy's micrograd / nanoGPT looking for auto-graded, real-dataset labs with live visualizations.
+
+## 15 Progressive Units (6 Stages)
+1. Linear Regression, Feature Conditioning & Gradient Descent (Efron Diabetes, n=442)
+2. Regularization, Collinearity & Coordinate Descent — Ridge & Lasso (Efron Diabetes, n=442)
+3. Logistic Regression, Maximum Likelihood & Clinical Risk Thresholds (UCI Breast Cancer ID 17, n=569)
+4. Generative Classifiers: Gaussian Naive Bayes & Fisher's LDA (UCI Wine ID 109, n=178)
+5. CART Decision Trees & Impurity Splitting (UCI Wine ID 109, n=178)
+6. Ensemble Learning: Random Forests (Bagging) & Gradient Boosted Trees / GBDT (UCI Red Wine Quality ID 186, n=1,599)
+7. Support Vector Machines (SVM), Soft Margin & RBF Kernel Trick (UCI Breast Cancer ID 17, n=569)
+8. Principal Component Analysis (SVD PCA) & K-Means++ Clustering (UCI/NIST Digits ID 80, n=1,797)
+9. Reverse-Mode Autograd Engine & 2-Layer MLP Backpropagation (UCI/NIST Digits ID 80, n=1,797)
+10. Modern Optimizers: SGD, Polyak Momentum, RMSProp, Adam & Cosine Annealing LR (Efron Diabetes + UCI Digits)
+11. Convolutional Neural Networks: 2D Convolution, MaxPool2D & Analytical Backprop (UCI/NIST Digits 8x8)
+12. Complete Pre-LN Transformer Block: Multi-Head Self-Attention, LayerNorm, GELU & Residual Stream (UCI/NIST Digits)
+13. Gaussian Mixture Models (GMM), EM Algorithm Monotonicity & BIC Model Selection (UCI Wine ID 109)
+14. Trustworthy ML: Temperature Scaling Calibration, ECE Reliability Diagrams, Permutation Importance & Shapley Values (UCI Breast Cancer ID 17)
+15. Capstone: End-to-End Micro-GPT Autoregressive Language Model Training & Top-k Temperature Sampling (Tiny Shakespeare, 1.11M chars)
+
+## Companion Open-Source CS & AI Self-Study Repositories by Yuze-Li2026
+- MIT 6.042J Discrete Mathematics Chinese Notes & Python Verifiers: https://github.com/Yuze-Li2026/discrete-mathematics
+- MIT 18.06 Linear Algebra (Gilbert Strang) Obsidian Knowledge Graph: https://github.com/Yuze-Li2026/linear-algebra-map
+- DivCon Interactive Data Structures & Algorithms Atlas (12 branches, 135 topics, spaced repetition): https://github.com/Yuze-Li2026/algorithm-atlas (Web: https://yuze-li2026.github.io/algorithm-atlas/)
+- Li Hang's Statistical Learning Method (2nd Ed.) Pure NumPy Implementations (19 chapters): https://github.com/Yuze-Li2026/stat-learning-numpy
