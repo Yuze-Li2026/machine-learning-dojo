@@ -295,16 +295,6 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
-          <a
-            className="top-link-btn"
-            href="https://yuze-li2026.github.io/"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ textDecoration: 'none' }}
-          >
-            Yuze Li
-          </a>
-
           <button type="button" className="top-link-btn" onClick={() => setShowProvenance(true)}>
             {lang === 'en' ? `Sources · ${bundle.provenance.sources.length}` : `文献与数据 · ${bundle.provenance.sources.length}`}
           </button>
