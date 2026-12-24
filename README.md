@@ -106,11 +106,11 @@ Part of a cohesive, open-source Computer Science & AI self-study roadmap:
 
 | Stage | Repository | Topic & Format |
 |---|---|---|
-| Math Foundation | [discrete-mathematics](https://github.com/Yuze-Li2026/discrete-mathematics) | MIT 6.042J (Fall 2010) 25-lecture Chinese notes, exercises, cheatsheet & Python verifier |
-| Math Foundation | [linear-algebra-map](https://github.com/Yuze-Li2026/linear-algebra-map) | MIT 18.06 (Gilbert Strang) 30-concept Obsidian knowledge graph & prerequisite DAG |
-| Algorithms & DS | [algorithm-atlas](https://github.com/Yuze-Li2026/algorithm-atlas) | DivCon interactive algorithm atlas (12 branches, 135 topics, spaced repetition, Web/Android/Windows) |
-| Statistical ML | [stat-learning-numpy](https://github.com/Yuze-Li2026/stat-learning-numpy) | Pure-NumPy from-scratch implementations of Li Hang's *Statistical Learning Method* (19 chapters) |
-| Modern ML & LLM | **machine-learning-dojo** (this repo) | 15 interactive pure-NumPy ML & Transformer/Micro-GPT units with live computation visualizations |
+| Math Foundation | [discrete-mathematics](https://github.com/Yuze-Li2026/discrete-mathematics) ([Reader](https://yuze-li2026.github.io/discrete-mathematics/)) | MIT 6.042J (Fall 2010) 25-lecture Chinese notes, cheatsheet, Python verifiers & online KaTeX reader |
+| Math Foundation | [linear-algebra-map](https://github.com/Yuze-Li2026/linear-algebra-map) ([DAG](https://yuze-li2026.github.io/linear-algebra-map/)) | MIT 18.06 (Gilbert Strang) 30-concept Obsidian vault & interactive prerequisite DAG |
+| Algorithms & DS | [algorithm-atlas](https://github.com/Yuze-Li2026/algorithm-atlas) ([Web App](https://yuze-li2026.github.io/algorithm-atlas/)) | DivCon interactive algorithm atlas (12 branches, 135 topics, spaced repetition, Web/Android/Windows) |
+| Statistical ML | [stat-learning-numpy](https://github.com/Yuze-Li2026/stat-learning-numpy) ([Atlas](https://yuze-li2026.github.io/stat-learning-numpy/)) | Pure-NumPy from-scratch implementations of Li Hang's *Statistical Learning Method* (19 chapters, 59 plots) |
+| Modern ML & LLM | **machine-learning-dojo** ([Studio](https://yuze-li2026.github.io/machine-learning-dojo/)) | 15 interactive pure-NumPy ML & Transformer/Micro-GPT units with live computation visualizations |
 
 ---
 

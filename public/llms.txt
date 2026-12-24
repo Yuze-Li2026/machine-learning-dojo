@@ -31,7 +31,8 @@
 15. Capstone: End-to-End Micro-GPT Autoregressive Language Model Training & Top-k Temperature Sampling (Tiny Shakespeare, 1.11M chars)
 
 ## Companion Open-Source CS & AI Self-Study Repositories by Yuze-Li2026
-- MIT 6.042J Discrete Mathematics Chinese Notes & Python Verifiers: https://github.com/Yuze-Li2026/discrete-mathematics
-- MIT 18.06 Linear Algebra (Gilbert Strang) Obsidian Knowledge Graph: https://github.com/Yuze-Li2026/linear-algebra-map
-- DivCon Interactive Data Structures & Algorithms Atlas (12 branches, 135 topics, spaced repetition): https://github.com/Yuze-Li2026/algorithm-atlas (Web: https://yuze-li2026.github.io/algorithm-atlas/)
-- Li Hang's Statistical Learning Method (2nd Ed.) Pure NumPy Implementations (19 chapters): https://github.com/Yuze-Li2026/stat-learning-numpy
+- Personal Homepage: https://yuze-li2026.github.io/
+- MIT 6.042J Discrete Mathematics Notes & Online Reader: https://github.com/Yuze-Li2026/discrete-mathematics (Live: https://yuze-li2026.github.io/discrete-mathematics/)
+- MIT 18.06 Linear Algebra Knowledge Graph & Interactive DAG: https://github.com/Yuze-Li2026/linear-algebra-map (Live: https://yuze-li2026.github.io/linear-algebra-map/)
+- DivCon Interactive Data Structures & Algorithms Atlas (12 branches, 135 topics): https://github.com/Yuze-Li2026/algorithm-atlas (Live: https://yuze-li2026.github.io/algorithm-atlas/)
+- Li Hang's Statistical Learning Method (2nd Ed.) Pure NumPy Implementations (19 chapters, 59 plots): https://github.com/Yuze-Li2026/stat-learning-numpy (Live: https://yuze-li2026.github.io/stat-learning-numpy/)
