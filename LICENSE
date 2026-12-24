@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Yuze-Li2026 (Machine Learning Dojo Contributors)
+Copyright (c) 2026 Yuze-Li2026
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,14 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-NOTE ON THIRD-PARTY RESOURCES & DATASETS
--------------------------------------------------------------------------------
-This MIT License applies strictly to the original software code, harnesses,
-and UI components authored for Machine Learning Dojo.
-
-All curated benchmark datasets, classic papers, open-access textbooks, and
-open-source visualization/execution libraries remain under their respective
-upstream licenses. See THIRD_PARTY_LICENSES.md and registry/provenance.json
-for complete attributions, DOIs, and license terms.
