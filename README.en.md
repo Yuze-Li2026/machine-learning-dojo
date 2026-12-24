@@ -13,6 +13,18 @@ Instead of AI-generated summaries or toy synthetic datasets, every task unit pai
 [![Curriculum: 15 Units](https://img.shields.io/badge/Curriculum-6%20Stages%20%C2%B7%2015%20Units-9a3412.svg)](#curriculum-6-stages--15-progressive-units)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](#quick-start)
 
+<p align="center">
+  <img src="docs/images/curriculum-architecture.svg" alt="Machine Learning Dojo 6-Stage 15-Unit Architecture" width="100%" />
+</p>
+
+## Real Internal Computation Traces
+
+All four panels below are plotted directly from live numerical traces emitted by executing the pure-NumPy reference implementations on the verified public datasets (Efron Diabetes, UCI/NIST Digits, and Tiny Shakespeare):
+
+<p align="center">
+  <img src="docs/images/real-traces-gallery.svg" alt="Real Computation Traces from Pure-NumPy Reference Runs" width="100%" />
+</p>
+
 ---
 
 ## Who Is This For?

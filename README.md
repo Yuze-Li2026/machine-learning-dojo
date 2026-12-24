@@ -14,6 +14,18 @@
 **在线免安装体验（GitHub Pages · 浏览器内 Pyodide WebAssembly 运行 Python/NumPy）：**  
 https://yuze-li2026.github.io/machine-learning-dojo/
 
+<p align="center">
+  <img src="docs/images/curriculum-architecture.svg" alt="Machine Learning Dojo 6-Stage 15-Unit Architecture" width="100%" />
+</p>
+
+## 真实内部计算可视化一览
+
+以下四张图板直接由本仓库纯 NumPy 参考实现在真实数据集（Efron Diabetes、UCI/NIST Digits、Tiny Shakespeare）上运行产生的数值张量绘制：
+
+<p align="center">
+  <img src="docs/images/real-traces-gallery.svg" alt="Real Computation Traces from Pure-NumPy Reference Runs" width="100%" />
+</p>
+
 ---
 
 ## 核心原则与架构 (Design Principles)
