@@ -26,6 +26,30 @@ import {
   Unit15MicroGptViz,
 } from './visualizers/Stage6Visualizers';
 
+export type TraceVisualizerComponent = React.FC<{ trace: Record<string, any> }>;
+
+/**
+ * Declarative registry mapping evaluator `trace.kind` strings to React visualizers.
+ * To add a new curriculum unit (Unit 16+), register its visualizer component here.
+ */
+export const VISUALIZER_REGISTRY: Record<string, TraceVisualizerComponent> = {
+  linear_regression_contour: Unit01LinearViz,
+  regularization_path: Unit02RegularizationViz,
+  logistic_boundary_roc: Unit03LogisticViz,
+  generative_bayes_viz: Unit04GenerativeViz,
+  decision_tree_structure: Unit05TreeViz,
+  ensemble_boosting_trace: Unit06EnsembleViz,
+  svm_margin_kernel: Unit07SvmViz,
+  pca_kmeans_digits: Unit08PcaKmeansViz,
+  neural_backprop_dag: Unit09NeuralViz,
+  modern_optimizers_viz: Unit10OptimizersViz,
+  cnn_feature_maps: Unit11CnnViz,
+  self_attention_matrix: Unit12AttentionViz,
+  gmm_em_viz: Unit13GmmViz,
+  calibration_shap_viz: Unit14CalibrationShapViz,
+  micro_gpt_lm_viz: Unit15MicroGptViz,
+};
+
 interface ComputationVisualizerProps {
   unit: DojoUnit;
   result: EvaluationResult | null;
@@ -50,40 +74,18 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
 
   const renderChart = () => {
     if (!trace) return null;
-    switch (trace.kind) {
-      case 'linear_regression_contour':
-        return <Unit01LinearViz trace={trace} />;
-      case 'regularization_path':
-        return <Unit02RegularizationViz trace={trace} />;
-      case 'logistic_boundary_roc':
-        return <Unit03LogisticViz trace={trace} />;
-      case 'generative_bayes_viz':
-        return <Unit04GenerativeViz trace={trace} />;
-      case 'decision_tree_structure':
-        return <Unit05TreeViz trace={trace} />;
-      case 'ensemble_boosting_trace':
-        return <Unit06EnsembleViz trace={trace} />;
-      case 'svm_margin_kernel':
-        return <Unit07SvmViz trace={trace} />;
-      case 'pca_kmeans_digits':
-        return <Unit08PcaKmeansViz trace={trace} />;
-      case 'neural_backprop_dag':
-        return <Unit09NeuralViz trace={trace} />;
-      case 'modern_optimizers_viz':
-        return <Unit10OptimizersViz trace={trace} />;
-      case 'cnn_feature_maps':
-        return <Unit11CnnViz trace={trace} />;
-      case 'self_attention_matrix':
-        return <Unit12AttentionViz trace={trace} />;
-      case 'gmm_em_viz':
-        return <Unit13GmmViz trace={trace} />;
-      case 'calibration_shap_viz':
-        return <Unit14CalibrationShapViz trace={trace} />;
-      case 'micro_gpt_lm_viz':
-        return <Unit15MicroGptViz trace={trace} />;
-      default:
-        return null;
+    const Visualizer = VISUALIZER_REGISTRY[String(trace.kind)];
+    if (!Visualizer) {
+      return (
+        <div className="viz-empty">
+          <div className="viz-empty-kicker">Unregistered Visualizer</div>
+          <div style={{ fontSize: 12.5, fontFamily: 'var(--font-mono)' }}>
+            No component registered for trace.kind = &quot;{String(trace.kind)}&quot;
+          </div>
+        </div>
+      );
     }
+    return <Visualizer trace={trace} />;
   };
 
   const pillClass = running ? '' : result ? (result.passed ? 'pass' : 'fail') : '';

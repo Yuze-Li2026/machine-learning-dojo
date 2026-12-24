@@ -5,33 +5,34 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
-      - name: Install NumPy (only Python dependency)
-        run: python -m pip install --upgrade pip numpy
+      - name: Install Python dependencies (NumPy only)
+        run: python -m pip install --upgrade pip -r requirements.txt
 
       - name: Audit provenance registry & dataset SHA-256 integrity
         run: python dojo.py verify-provenance
 
-      - name: Run all 15 ML reference unit evaluations & trace checks
+      - name: Run all ML reference unit evaluations & trace checks
         run: python dojo.py check-all
 
-      - name: Run automated regression, EDA, mutation-resistance & sandbox timeout suite
+      - name: Run automated regression, EDA, signature-parity, mutation & timeout suite
         run: python -m unittest discover -s tests -v
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -42,5 +43,5 @@ jobs:
       - name: Sync web bundle, type-check TypeScript & build Vite Studio
         run: npm run build
 
-      - name: Verify emitted static Pyodide WASM VFS bundle across all 15 units
+      - name: Verify emitted static Pyodide WASM VFS bundle across all units
         run: python scripts/verify_static_bundle.py

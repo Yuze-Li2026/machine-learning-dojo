@@ -21,10 +21,12 @@ npm run build
 
 1. Register any new primary papers/textbooks in `registry/provenance.json`.
 2. If introducing a new public dataset, add it to `datasets/fetch_datasets.py`, run it to record its SHA-256 digest in `datasets/MANIFEST.json`, implement its loader in `dojo/dataset_loader.py`, and document its license in `THIRD_PARTY_LICENSES.md`.
-3. Create `dojo/units/uXX_<slug>/` containing:
-   - `unit.json` (metadata, verified `primary_readings`, cited `canonical_equations`, checkpoints, business scenario)
-   - `starter.py` (clean student contract with docstrings & `NotImplementedError` stubs)
-   - `reference.py` (pure NumPy reference solution)
-   - `evaluator.py` (mathematical checks, real-dataset benchmarks, and computation trace emitter)
-4. Add a matching real-trace visualizer component under `src/components/visualizers/` and wire it into `src/components/ComputationVisualizer.tsx`.
+3. Scaffold a new unit automatically via:
+
+```bash
+python scripts/new_unit.py 16 your-unit-slug "单元中文标题"
+```
+
+   This creates `dojo/units/u16_your_unit_slug/` with `unit.json`, `starter.py`, `reference.py`, and `evaluator.py`.
+4. Add a matching real-trace visualizer component under `src/components/visualizers/` and register its `trace.kind` in `VISUALIZER_REGISTRY` inside `src/components/ComputationVisualizer.tsx`.
 5. Run `npm run verify && npm run build`.

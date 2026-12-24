@@ -6,6 +6,7 @@ Run via: python -m unittest discover -s tests -v
 """
 from __future__ import annotations
 
+import ast
 import json
 import sys
 import unittest
@@ -38,10 +39,40 @@ class TestProvenanceAndDatasets(unittest.TestCase):
 
 
 class TestAllCurriculumUnits(unittest.TestCase):
-    def test_discover_15_ordered_units(self) -> None:
+    def test_discover_ordered_units(self) -> None:
         units = harness.discover_units()
-        self.assertEqual(len(units), 15)
-        self.assertEqual([u["order"] for u in units], list(range(1, 16)))
+        self.assertGreaterEqual(len(units), 15)
+        self.assertEqual([u["order"] for u in units], list(range(1, len(units) + 1)))
+
+    def test_starter_reference_api_signature_parity(self) -> None:
+        def _extract_public_api(source: str) -> dict:
+            tree = ast.parse(source)
+            api = {}
+            for node in tree.body:
+                if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
+                    api[f"def {node.name}"] = (
+                        [a.arg for a in node.args.args],
+                        [ast.unparse(d) for d in node.args.defaults],
+                    )
+                elif isinstance(node, ast.ClassDef) and not node.name.startswith("_"):
+                    methods = {}
+                    for item in node.body:
+                        if isinstance(item, ast.FunctionDef) and (
+                            item.name == "__init__" or not item.name.startswith("_")
+                        ):
+                            methods[item.name] = (
+                                [a.arg for a in item.args.args],
+                                [ast.unparse(d) for d in item.args.defaults],
+                            )
+                    api[f"class {node.name}"] = methods
+            return api
+
+        for u in harness.discover_units():
+            udir = Path(u["_dir"])
+            s_api = _extract_public_api((udir / "starter.py").read_text(encoding="utf-8"))
+            r_api = _extract_public_api((udir / "reference.py").read_text(encoding="utf-8"))
+            with self.subTest(unit=u["id"]):
+                self.assertEqual(s_api, r_api, f"Starter/reference API mismatch in {u['id']}")
 
     def test_all_reference_solutions_pass_with_traces(self) -> None:
         for u in harness.discover_units():
@@ -157,7 +188,7 @@ class TestSandboxTimeoutGuard(unittest.TestCase):
 class TestInteractiveControlBoundaries(unittest.TestCase):
     """Ensure dragging ANY unit's ablation sliders/selects to min or max NEVER breaks tests or charts."""
 
-    def test_all_15_units_min_max_control_extremes(self) -> None:
+    def test_all_units_min_max_control_extremes(self) -> None:
         for u in harness.discover_units():
             code = (Path(u["_dir"]) / "reference.py").read_text(encoding="utf-8")
             ctrls = u["visualizer"]["controls"]
