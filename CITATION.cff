@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Machine Learning Dojo in teaching, research, or self-study, please cite it as below."
+type: software
+title: "Machine Learning Dojo: Primary-Source-Grounded Interactive Pure-NumPy ML & Micro-GPT Workbench"
+version: 1.1.0
+authors:
+  - family-names: Li
+    given-names: Yuze
+repository-code: "https://github.com/Yuze-Li2026/machine-learning-dojo"
+url: "https://yuze-li2026.github.io/machine-learning-dojo/"
+license: MIT
+keywords:
+  - machine-learning
+  - deep-learning
+  - transformer
+  - micro-gpt
+  - numpy
+  - pyodide
+  - autograd
+  - open-education

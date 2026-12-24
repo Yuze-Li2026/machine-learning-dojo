@@ -6,31 +6,42 @@ interface SidebarProps {
   units: DojoUnit[];
   selectedUnitId: string;
   passedUnits: Set<string>;
+  lang: 'zh' | 'en';
   onSelectUnit: (unitId: string) => void;
 }
 
 type DiffFilter = 'All' | 'Foundation' | 'Intermediate' | 'Advanced';
 
-const FILTER_LABELS: Record<DiffFilter, string> = {
+const FILTER_LABELS_ZH: Record<DiffFilter, string> = {
   All: '全部',
   Foundation: '基础',
   Intermediate: '进阶',
   Advanced: '高阶',
 };
 
-function splitStageLabel(stage: string, stageEn: string): { kicker: string; title: string } {
+const FILTER_LABELS_EN: Record<DiffFilter, string> = {
+  All: 'All',
+  Foundation: 'Basic',
+  Intermediate: 'Inter.',
+  Advanced: 'Adv.',
+};
+
+function splitStageLabel(stage: string, stageEn: string, lang: 'zh' | 'en'): { kicker: string; title: string } {
   const enPrefix = stageEn.split('·')[0]?.trim() || '';
+  const enTitle = stageEn.includes('·') ? stageEn.split('·').slice(1).join('·').trim() : stageEn;
   const zhTitle = stage.includes('·') ? stage.split('·').slice(1).join('·').trim() : stage;
-  return { kicker: enPrefix, title: zhTitle };
+  return { kicker: enPrefix, title: lang === 'en' ? enTitle : zhTitle };
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   units,
   selectedUnitId,
   passedUnits,
+  lang,
   onSelectUnit,
 }) => {
   const [filter, setFilter] = useState<DiffFilter>('All');
+  const filterLabels = lang === 'en' ? FILTER_LABELS_EN : FILTER_LABELS_ZH;
 
   const grouped = useMemo(() => {
     const map = new Map<string, { kicker: string; title: string; items: DojoUnit[] }>();
@@ -38,14 +49,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       if (filter !== 'All' && u.difficulty !== filter) continue;
       let entry = map.get(u.stage);
       if (!entry) {
-        const { kicker, title } = splitStageLabel(u.stage, u.stage_en);
+        const { kicker, title } = splitStageLabel(u.stage, u.stage_en, lang);
         entry = { kicker, title, items: [] };
         map.set(u.stage, entry);
       }
       entry.items.push(u);
     }
     return [...map.entries()];
-  }, [units, filter]);
+  }, [units, filter, lang]);
 
   const pct = units.length > 0 ? Math.round((passedUnits.size / units.length) * 100) : 0;
 
@@ -69,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className={`filter-chip ${filter === f ? 'active' : ''}`}
               onClick={() => setFilter(f)}
             >
-              {FILTER_LABELS[f]}
+              {filterLabels[f]}
             </button>
           ))}
         </div>
@@ -95,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="unit-num">
                     {isPassed ? <Check size={12} strokeWidth={2.6} /> : String(u.order).padStart(2, '0')}
                   </span>
-                  <span className="unit-meta-title">{u.title}</span>
+                  <span className="unit-meta-title">{lang === 'en' ? u.title_en : u.title}</span>
                 </button>
               );
             })}

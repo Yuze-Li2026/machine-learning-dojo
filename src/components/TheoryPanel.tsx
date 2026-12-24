@@ -12,6 +12,7 @@ interface TheoryPanelProps {
   sourceMap: Record<string, PrimarySource>;
   dataset?: DatasetEntry;
   checkedMap: Record<string, boolean>;
+  lang: 'zh' | 'en';
   onToggleCheckpoint: (key: string) => void;
   onStartCoding: () => void;
   onSelectUnit: (id: string) => void;
@@ -31,6 +32,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
   sourceMap,
   dataset,
   checkedMap,
+  lang,
   onToggleCheckpoint,
   onStartCoding,
   onSelectUnit,
@@ -48,14 +50,19 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
           </div>
           <span className="doc-domain">{unit.business_scenario.domain}</span>
         </div>
-        <h1 className="doc-h1">{unit.title}</h1>
-        <div className="doc-en-title">{unit.title_en}</div>
+        <h1 className="doc-h1">{lang === 'en' ? unit.title_en : unit.title}</h1>
+        <div className="doc-en-title">{lang === 'en' ? unit.title : unit.title_en}</div>
+        {lang === 'en' && (
+          <div style={{ fontSize: 12, color: 'var(--teal)', marginBottom: 8 }}>
+            UI chrome, mathematical equations, primary papers, datasets &amp; Python labs are in English; study commentary below is in Chinese.
+          </div>
+        )}
         <p className="doc-lead">
           <RichText text={unit.subtitle} />
         </p>
         <div className="doc-meta-strip">
           <div>
-            <strong>前置知识</strong>
+            <strong>{lang === 'en' ? 'Prerequisites' : '前置知识'}</strong>
             {unit.prerequisites.join(' · ')}
           </div>
         </div>

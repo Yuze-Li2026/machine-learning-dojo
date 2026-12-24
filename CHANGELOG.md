@@ -2,6 +2,13 @@
 
 All notable changes to **Machine Learning Dojo** are documented in this file.
 
+## [1.1.0] — 2026-12-24
+
+### Added
+- **Bilingual UI Shell Toggle (`EN / 中`)**: Instant top-bar toggle switching navigation, difficulty filters, stage/unit headers (`stage_en` / `title_en`), code lab controls, visualization standby controls, and experiment log labels between Chinese and English while persisting to `localStorage`.
+- **Extensibility Infrastructure**: Declarative `VISUALIZER_REGISTRY` plugin map, zero-dependency `scripts/new_unit.py` scaffolder for Unit 16+, generalized unit-count assertions, and AST-based `starter.py`/`reference.py` API signature-parity CI test.
+- **Ecosystem & Academic Polish**: SVG `∂` favicon, English default `README.md` + `README.zh-CN.md`, `CITATION.cff` academic citation metadata, GitHub Issue/PR templates, `Yuze Li Hub` top-bar link, and zero-warning Node 24 (`@v7`/`@v5`) GitHub Actions workflows.
+
 ## [1.0.0] — 2026-12-24
 
 ### Added

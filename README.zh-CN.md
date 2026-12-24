@@ -6,10 +6,11 @@
 面向具备基础数学与编程能力学习者的开源机器学习实操工作台：以 **39 项经典论文与权威教材**为理论源头，在 **6 组全量真实公开基准数据集**上用纯 Python / NumPy 手写 **15 个核心算法模块**，并基于开源可视化组件实时渲染模型内部计算过程。
 
 [![Live Demo](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages%20(Pyodide)-0f766e.svg)](https://yuze-li2026.github.io/machine-learning-dojo/)
+[![CI](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yuze-Li2026/machine-learning-dojo?color=9a3412)](https://github.com/Yuze-Li2026/machine-learning-dojo/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
 [![Provenance Policy](https://img.shields.io/badge/Provenance-Zero%20AI%20Fabrication-0f766e.svg)](CONTENT_POLICY.md)
 [![Curriculum: 15 Units](https://img.shields.io/badge/Curriculum-6%20Stages%20%C2%B7%2015%20Units-9a3412.svg)](#六阶段递进式课程体系-6-stages--15-progressive-units)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](#quick-start)
 
 **在线免安装体验（GitHub Pages · 浏览器内 Pyodide WebAssembly 运行 Python/NumPy）：**  
 https://yuze-li2026.github.io/machine-learning-dojo/

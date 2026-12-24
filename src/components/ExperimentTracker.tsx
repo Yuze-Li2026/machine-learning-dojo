@@ -6,10 +6,11 @@ import { buildMarkdownLabReport } from '../services/storage';
 interface ExperimentTrackerProps {
   unit: DojoUnit;
   runs: ExperimentRun[];
+  lang: 'zh' | 'en';
   onClearRuns: () => void;
 }
 
-export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs, onClearRuns }) => {
+export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs, lang, onClearRuns }) => {
   const metricKeys = Array.from(new Set(runs.flatMap((r) => Object.keys(r.metrics))));
   const paramKeys = Array.from(new Set(runs.flatMap((r) => Object.keys(r.params))));
 
@@ -27,13 +28,13 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
   return (
     <div className="pane-scroll">
       <div className="viz-header" style={{ marginBottom: 14 }}>
-        <div className="viz-title">实验记录 ({runs.length})</div>
+        <div className="viz-title">{lang === 'en' ? `Experiment Log (${runs.length})` : `实验记录 (${runs.length})`}</div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button type="button" className="btn" disabled={runs.length === 0} onClick={handleExport}>
-            <Download size={12} /> 导出 Markdown
+            <Download size={12} /> {lang === 'en' ? 'Export Markdown' : '导出 Markdown'}
           </button>
           <button type="button" className="btn" disabled={runs.length === 0} onClick={onClearRuns}>
-            <Trash2 size={12} /> 清空
+            <Trash2 size={12} /> {lang === 'en' ? 'Clear' : '清空'}
           </button>
         </div>
       </div>
@@ -41,7 +42,11 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
       {runs.length === 0 ? (
         <div className="viz-empty">
           <div className="viz-empty-kicker">Experiment Log · Empty</div>
-          <div style={{ fontSize: 13 }}>运行代码或调整超参数后自动记录实验指标</div>
+          <div style={{ fontSize: 13 }}>
+            {lang === 'en'
+              ? 'Run code or tune hyperparameters to automatically log ablation metrics.'
+              : '运行代码或调整超参数后自动记录实验指标'}
+          </div>
         </div>
       ) : (
         <div className="data-table-wrap">

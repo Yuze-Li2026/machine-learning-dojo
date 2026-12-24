@@ -12,6 +12,7 @@ interface CodeWorkspaceProps {
   code: string;
   running: boolean;
   result: EvaluationResult | null;
+  lang: 'zh' | 'en';
   onChangeCode: (next: string) => void;
   onRun: () => void;
   onResetStarter: () => void;
@@ -57,6 +58,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   code,
   running,
   result,
+  lang,
   onChangeCode,
   onRun,
   onResetStarter,
@@ -129,23 +131,23 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         </span>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <button type="button" className="btn" onClick={onResetStarter} title="重置为初始脚手架">
-            <RotateCcw size={12} /> 重置
+          <button type="button" className="btn" onClick={onResetStarter} title={lang === 'en' ? 'Reset to starter template' : '重置为初始脚手架'}>
+            <RotateCcw size={12} /> {lang === 'en' ? 'Reset' : '重置'}
           </button>
-          <button type="button" className="btn" onClick={onOpenDiff} title="对比参考实现">
+          <button type="button" className="btn" onClick={onOpenDiff} title={lang === 'en' ? 'Compare with reference' : '对比参考实现'}>
             <GitCompare size={12} /> Diff
           </button>
           <button type="button" className="btn" onClick={onLoadReference}>
-            参考实现
+            {lang === 'en' ? 'Reference' : '参考实现'}
           </button>
           <button
             type="button"
             className="btn btn-primary"
             disabled={running}
             onClick={onRun}
-            title="运行测试 (Ctrl/Cmd + Enter)"
+            title={lang === 'en' ? 'Run tests (Ctrl/Cmd + Enter)' : '运行测试 (Ctrl/Cmd + Enter)'}
           >
-            <Play size={12} /> {running ? '运行中...' : '运行'}
+            <Play size={12} /> {running ? (lang === 'en' ? 'Running...' : '运行中...') : (lang === 'en' ? 'Run' : '运行')}
           </button>
         </div>
       </div>

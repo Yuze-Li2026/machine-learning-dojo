@@ -8,10 +8,11 @@ An interactive, primary-source-grounded Machine Learning workbench for learners 
 Instead of AI-generated summaries or toy synthetic datasets, every task unit pairs **verified classic papers and open-access textbooks** with **unmodified public benchmark datasets**, **pure-NumPy from-scratch implementations**, **strict numerical verification**, and **live internal computation visualizations**.
 
 [![Live Workbench](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages%20(Pyodide)-0f766e.svg)](https://yuze-li2026.github.io/machine-learning-dojo/)
+[![CI](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yuze-Li2026/machine-learning-dojo?color=9a3412)](https://github.com/Yuze-Li2026/machine-learning-dojo/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1b3b6f.svg)](LICENSE)
 [![Provenance Policy](https://img.shields.io/badge/Provenance-Zero%20AI%20Fabrication-0f766e.svg)](CONTENT_POLICY.md)
 [![Curriculum: 15 Units](https://img.shields.io/badge/Curriculum-6%20Stages%20%C2%B7%2015%20Units-9a3412.svg)](#curriculum-6-stages--15-progressive-units)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](#quick-start)
 
 > *Language note: All source code, docstrings, primary citations, dataset manifests, and automated test suites are in English; study-guide commentary inside the current Web Studio UI is in Chinese.*
 

@@ -5,6 +5,7 @@ const PASSED_KEY = 'ml_dojo_passed_v2';
 const CHECKPOINT_KEY = 'ml_dojo_checkpoints_v2';
 const RUNS_PREFIX = 'ml_dojo_runs_v2:';
 const THEME_KEY = 'ml_dojo_theme_v2';
+const LANG_KEY = 'ml_dojo_lang_v2';
 
 export function loadSavedCode(unitId: string, fallback: string): string {
   try {
@@ -113,6 +114,22 @@ export function loadTheme(): 'light' | 'dark' {
 export function saveTheme(theme: 'light' | 'dark'): void {
   try {
     localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadLang(): 'zh' | 'en' {
+  try {
+    return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh';
+  } catch {
+    return 'zh';
+  }
+}
+
+export function saveLang(lang: 'zh' | 'en'): void {
+  try {
+    localStorage.setItem(LANG_KEY, lang);
   } catch {
     // Ignore
   }

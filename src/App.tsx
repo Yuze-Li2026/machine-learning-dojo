@@ -16,11 +16,13 @@ import {
   clearSavedCode,
   loadCheckedCheckpoints,
   loadExperimentRuns,
+  loadLang,
   loadPassedUnits,
   loadSavedCode,
   loadTheme,
   markUnitPassed,
   saveCode,
+  saveLang,
   saveTheme,
   toggleCheckpoint,
 } from './services/storage';
@@ -50,6 +52,7 @@ export default function App() {
     detail: '',
   });
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
+  const [lang, setLang] = useState<'zh' | 'en'>(() => loadLang());
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedUnitId, setSelectedUnitId] = useState<string>('linear-regression');
   const [centerTab, setCenterTab] = useState<'theory' | 'code'>('theory');
@@ -71,6 +74,10 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     saveTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    saveLang(lang);
+  }, [lang]);
 
   useEffect(() => {
     return () => {
@@ -283,13 +290,23 @@ export default function App() {
           <span className="brand-sep">/</span>
           <span className="brand-crumb">
             <span className="brand-crumb-num">{String(unit.order).padStart(2, '0')}</span>
-            {unit.title}
+            {lang === 'en' ? unit.title_en : unit.title}
           </span>
         </div>
 
         <div className="topbar-actions">
+          <a
+            className="top-link-btn"
+            href="https://yuze-li2026.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: 'none' }}
+          >
+            Yuze Li Hub ↗
+          </a>
+
           <button type="button" className="top-link-btn" onClick={() => setShowProvenance(true)}>
-            文献与数据 · {bundle.provenance.sources.length}
+            {lang === 'en' ? `Sources · ${bundle.provenance.sources.length}` : `文献与数据 · ${bundle.provenance.sources.length}`}
           </button>
 
           <button
@@ -305,9 +322,19 @@ export default function App() {
 
           <button
             type="button"
+            className="top-link-btn"
+            onClick={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
+            title={lang === 'zh' ? 'Switch UI to English' : '切换界面为中文'}
+            style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
+          >
+            {lang === 'zh' ? 'EN' : '中'}
+          </button>
+
+          <button
+            type="button"
             className="top-icon-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-            title="切换深/浅主题"
+            title={lang === 'en' ? 'Toggle light/dark theme' : '切换深/浅主题'}
           >
             {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
           </button>
@@ -319,6 +346,7 @@ export default function App() {
           units={bundle.units}
           selectedUnitId={unit.id}
           passedUnits={passedUnits}
+          lang={lang}
           onSelectUnit={handleSelectUnit}
         />
 
@@ -331,14 +359,14 @@ export default function App() {
                 className={`tab-btn ${centerTab === 'theory' ? 'active' : ''}`}
                 onClick={() => setCenterTab('theory')}
               >
-                原理与数据
+                {lang === 'en' ? 'Theory & EDA' : '原理与数据'}
               </button>
               <button
                 type="button"
                 className={`tab-btn ${centerTab === 'code' ? 'active' : ''}`}
                 onClick={() => setCenterTab('code')}
               >
-                代码实现
+                {lang === 'en' ? 'Code Lab' : '代码实现'}
               </button>
             </div>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-muted)' }}>
@@ -354,6 +382,7 @@ export default function App() {
               sourceMap={sourceMap}
               dataset={currentDataset}
               checkedMap={checkedMap}
+              lang={lang}
               onToggleCheckpoint={(k) => setCheckedMap(toggleCheckpoint(k))}
               onStartCoding={() => setCenterTab('code')}
               onSelectUnit={handleSelectUnit}
@@ -364,6 +393,7 @@ export default function App() {
               code={currentCode}
               running={running}
               result={currentResult}
+              lang={lang}
               onChangeCode={handleCodeChange}
               onRun={handleRunCurrent}
               onResetStarter={handleResetStarter}
@@ -382,14 +412,15 @@ export default function App() {
                 className={`tab-btn ${rightTab === 'viz' ? 'active' : ''}`}
                 onClick={() => setRightTab('viz')}
               >
-                计算可视化
+                {lang === 'en' ? 'Computation Trace' : '计算可视化'}
               </button>
               <button
                 type="button"
                 className={`tab-btn ${rightTab === 'experiments' ? 'active' : ''}`}
                 onClick={() => setRightTab('experiments')}
               >
-                实验记录{currentRuns.length > 0 ? ` (${currentRuns.length})` : ''}
+                {lang === 'en' ? 'Experiments' : '实验记录'}
+                {currentRuns.length > 0 ? ` (${currentRuns.length})` : ''}
               </button>
             </div>
           </div>
@@ -400,6 +431,7 @@ export default function App() {
               result={currentResult}
               params={currentParams}
               running={running}
+              lang={lang}
               onChangeParam={handleParamChange}
               onOpenCode={() => setCenterTab('code')}
               onPreviewReference={() => {
@@ -410,6 +442,7 @@ export default function App() {
             <ExperimentTracker
               unit={unit}
               runs={currentRuns}
+              lang={lang}
               onClearRuns={() => setRunsByUnit((prev) => ({ ...prev, [unit.id]: clearExperimentRuns(unit.id) }))}
             />
           )}
