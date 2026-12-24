@@ -4,8 +4,8 @@ const CODE_PREFIX = 'ml_dojo_code_v2:';
 const PASSED_KEY = 'ml_dojo_passed_v2';
 const CHECKPOINT_KEY = 'ml_dojo_checkpoints_v2';
 const RUNS_PREFIX = 'ml_dojo_runs_v2:';
-const THEME_KEY = 'ml_dojo_theme_v2';
-const LANG_KEY = 'ml_dojo_lang_v2';
+const THEME_KEY = 'ml_dojo_theme_v3';
+const LANG_KEY = 'ml_dojo_lang_v3';
 
 export function loadSavedCode(unitId: string, fallback: string): string {
   try {
@@ -105,9 +105,9 @@ export function clearExperimentRuns(unitId: string): ExperimentRun[] {
 
 export function loadTheme(): 'light' | 'dark' {
   try {
-    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 
@@ -121,9 +121,9 @@ export function saveTheme(theme: 'light' | 'dark'): void {
 
 export function loadLang(): 'zh' | 'en' {
   try {
-    return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'zh';
+    return localStorage.getItem(LANG_KEY) === 'zh' ? 'zh' : 'en';
   } catch {
-    return 'zh';
+    return 'en';
   }
 }
 

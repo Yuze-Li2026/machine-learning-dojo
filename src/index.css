@@ -47,48 +47,54 @@
 }
 
 [data-theme='dark'] {
-  /* Obsidian Research Terminal */
-  --bg-canvas: #0d1117;
-  --bg-surface: #131922;
-  --bg-sidebar: #090c11;
-  --bg-subtle: #18202b;
-  --bg-hover: #1d2633;
-  --bg-code: #080b10;
+  color-scheme: dark;
+  /* Unified Academic Charcoal */
+  --bg-canvas: #111317;
+  --bg-surface: #161920;
+  --bg-sidebar: #0e1014;
+  --bg-subtle: #1b202a;
+  --bg-hover: #212733;
+  --bg-code: #0b0d11;
 
-  --border: #232c38;
-  --border-strong: #323f52;
+  --border: #252b36;
+  --border-strong: #333c4c;
 
-  --ink-primary: #eceae4;
+  --ink-primary: #e6e4de;
   --ink-secondary: #9ca3af;
-  --ink-muted: #6e7681;
+  --ink-muted: #6b7280;
 
-  --navy: #60a5fa;
-  --navy-hover: #93c5fd;
-  --navy-soft: rgba(96, 165, 250, 0.12);
-  --navy-border: rgba(96, 165, 250, 0.30);
+  --navy: #7ea8e8;
+  --navy-hover: #adc9f5;
+  --navy-soft: rgba(126, 168, 232, 0.13);
+  --navy-border: rgba(126, 168, 232, 0.30);
 
-  --terracotta: #fb923c;
-  --terracotta-soft: rgba(251, 146, 60, 0.12);
+  --terracotta: #e09f6d;
+  --terracotta-soft: rgba(224, 159, 109, 0.12);
 
-  --accent: #60a5fa;
-  --accent-blue: #60a5fa;
-  --accent-soft: rgba(96, 165, 250, 0.12);
-  --accent-border: rgba(96, 165, 250, 0.30);
+  --accent: #7ea8e8;
+  --accent-blue: #7ea8e8;
+  --accent-soft: rgba(126, 168, 232, 0.13);
+  --accent-border: rgba(126, 168, 232, 0.30);
 
-  --emerald: #2dd4bf;
-  --emerald-soft: rgba(45, 212, 191, 0.10);
-  --emerald-border: rgba(45, 212, 191, 0.30);
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.11);
+  --emerald-border: rgba(52, 211, 153, 0.30);
 
   --vermilion: #f87171;
   --vermilion-soft: rgba(248, 113, 113, 0.12);
   --vermilion-border: rgba(248, 113, 113, 0.30);
 
-  --shadow-plate: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-plate: 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
 
 html,
 body,

@@ -76,6 +76,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     saveLang(lang);
   }, [lang]);
 
@@ -317,7 +318,7 @@ export default function App() {
             title={lang === 'zh' ? 'Switch UI to English' : '切换界面为中文'}
             style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
           >
-            {lang === 'zh' ? 'EN' : '中'}
+            {lang === 'zh' ? 'EN' : '中文'}
           </button>
 
           <button
