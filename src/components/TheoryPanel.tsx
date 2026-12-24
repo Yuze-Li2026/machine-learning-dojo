@@ -52,11 +52,6 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         </div>
         <h1 className="doc-h1">{lang === 'en' ? unit.title_en : unit.title}</h1>
         <div className="doc-en-title">{lang === 'en' ? unit.title : unit.title_en}</div>
-        {lang === 'en' && (
-          <div style={{ fontSize: 12, color: 'var(--teal)', marginBottom: 8 }}>
-            UI chrome, mathematical equations, primary papers, datasets &amp; Python labs are in English; study commentary below is in Chinese.
-          </div>
-        )}
         <p className="doc-lead">
           <RichText text={unit.subtitle} />
         </p>

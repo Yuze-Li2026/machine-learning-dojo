@@ -156,15 +156,12 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
 
       {!trace ? (
         <div className="viz-empty">
-          <div className="viz-empty-kicker">Computation Trace · Standby</div>
-          <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginBottom: 16 }}>
-            {lang === 'en'
-              ? 'Run your NumPy code or preview the reference solution to render real computation traces.'
-              : '运行代码后在此渲染实验指标与计算图谱'}
+          <div className="viz-empty-kicker" style={{ marginBottom: 14 }}>
+            {lang === 'en' ? 'No Trace Yet' : '尚未运行'}
           </div>
           <div style={{ display: 'inline-flex', gap: 8 }}>
             <button type="button" className="btn" onClick={onOpenCode}>
-              {lang === 'en' ? 'Open Code Lab' : '编写代码'}
+              {lang === 'en' ? 'Code' : '编写代码'}
             </button>
             <button type="button" className="btn btn-primary" disabled={running} onClick={onPreviewReference}>
               {running ? (lang === 'en' ? 'Running...' : '计算中...') : (lang === 'en' ? 'Run Reference' : '运行参考实现')}

@@ -302,7 +302,7 @@ export default function App() {
             rel="noopener noreferrer"
             style={{ textDecoration: 'none' }}
           >
-            Yuze Li Hub ↗
+            Yuze Li
           </a>
 
           <button type="button" className="top-link-btn" onClick={() => setShowProvenance(true)}>

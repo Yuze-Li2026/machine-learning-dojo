@@ -41,12 +41,7 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
 
       {runs.length === 0 ? (
         <div className="viz-empty">
-          <div className="viz-empty-kicker">Experiment Log · Empty</div>
-          <div style={{ fontSize: 13 }}>
-            {lang === 'en'
-              ? 'Run code or tune hyperparameters to automatically log ablation metrics.'
-              : '运行代码或调整超参数后自动记录实验指标'}
-          </div>
+          <div className="viz-empty-kicker">{lang === 'en' ? 'No Runs Recorded' : '暂无记录'}</div>
         </div>
       ) : (
         <div className="data-table-wrap">

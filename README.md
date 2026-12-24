@@ -14,8 +14,6 @@ Instead of AI-generated summaries or toy synthetic datasets, every task unit pai
 [![Provenance Policy](https://img.shields.io/badge/Provenance-Zero%20AI%20Fabrication-0f766e.svg)](CONTENT_POLICY.md)
 [![Curriculum: 15 Units](https://img.shields.io/badge/Curriculum-6%20Stages%20%C2%B7%2015%20Units-9a3412.svg)](#curriculum-6-stages--15-progressive-units)
 
-> *Language note: All source code, docstrings, primary citations, dataset manifests, and automated test suites are in English; study-guide commentary inside the current Web Studio UI is in Chinese.*
-
 <p align="center">
   <img src="docs/images/curriculum-architecture.svg" alt="Machine Learning Dojo 6-Stage 15-Unit Architecture" width="100%" />
 </p>
