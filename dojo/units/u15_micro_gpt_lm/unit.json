@@ -1,0 +1,126 @@
+{
+  "id": "micro-gpt-lm",
+  "order": 15,
+  "stage": "阶段六 · 潜变量推断、可信 ML 与语言模型闭环",
+  "stage_en": "Stage VI · Latent Variables, Trustworthy ML & Autoregressive LM",
+  "title": "收官实战：端到端 Micro-GPT 自回归语言模型训练与采样解码",
+  "title_en": "Capstone: End-to-End Micro-GPT Training Loop, Attention Backprop & Decoding",
+  "subtitle": "致敬 Bengio (2003)、Radford et al. (GPT-2) 与 Karpathy nanoGPT：在真实莎士比亚原著语料上实现自注意力反向传播、困惑度训练闭环与 Top-k 温度采样",
+  "difficulty": "Advanced",
+  "estimated_minutes": 90,
+  "prerequisites": [
+    "完成 Unit 09（反向传播）、Unit 10（Adam）与 Unit 12（Transformer 自注意力）",
+    "Softmax 雅可比矩阵反向传播推导",
+    "自回归条件概率链式法则 P(x₁..x_T) = Π P(x_t | x_{<t})"
+  ],
+  "dataset_id": "tiny_shakespeare",
+  "business_scenario": {
+    "title": "从零训练微型自回归语言模型（Micro-GPT）与可控解码生成系统",
+    "domain": "大语言模型 · 端到端预训练与推理采样",
+    "problem": "前面的单元分别拆解了嵌入、反向传播、Adam 与自注意力前向传播，但只有把它们焊接成一个可端到端反向求导并真实降低困惑度（Perplexity）的自回归语言模型，才算真正打通大语言模型（LLM）的全链路。我们在真实公版英语戏剧语料 Tiny Shakespeare（111 万字符，65 词表）上，用纯 NumPy 训练一台微型因果注意力语言模型。",
+    "decision_impact": "亲手推导并验证自注意力 Softmax 雅可比反传、Q/K/V 权重梯度与词嵌入 `np.add.at` 稀疏累加，再通过温度 T 与 Top-k 截断控制生成分布的熵与连贯性，即可从底层彻底吃透 GPT 类大模型的预训练与解码本质。",
+    "evaluation_focus": "通过整套 Micro-GPT（含注意力 Q/K/V 与词嵌入）中心差分数值梯度校验 (<1e-5)，在真实莎士比亚语料上将验证困惑度从随机基线 ~65 显著压低，并实现严格遵守 Top-k 与温度控制的自回归解码器。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "bengio_2003_nlm",
+      "section": "Sections 1–2 (Distributed Word Representations & Neural Language Model)",
+      "focus": "溯源神经网络语言模型的奠基工作：为何连续词嵌入空间能突破传统 n-gram 维度灾难。",
+      "essential": true
+    },
+    {
+      "source_id": "radford_2019_gpt2",
+      "section": "Section 2 (Approach: Autoregressive Next-Token Likelihood & Transformer LM)",
+      "focus": "理解大语言模型如何将一切文本任务统一为最大化下一词条件对数似然 Σ log P(x_t | x_{<t})。",
+      "essential": true
+    },
+    {
+      "source_id": "karpathy_nanogpt",
+      "section": "model.py & train.py (Minimal GPT Architecture, Loss & Top-k Temperature Generation)",
+      "focus": "对照极简开源工业代码，理解训练批采样、交叉熵损失、困惑度与自回归生成循环。",
+      "essential": true
+    },
+    {
+      "source_id": "vaswani_2017_attention",
+      "section": "Sections 3.2 & 3.4 (Scaled Dot-Product Attention & Embeddings)",
+      "focus": "回顾缩放点积注意力前向公式，据此独立推导其反向传播梯度。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "自回归下一词交叉熵与困惑度 (Autoregressive NLL & Perplexity)",
+      "latex": "\\mathcal{L} = -\\frac{1}{BT}\\sum_{b=1}^{B}\\sum_{t=1}^{T}\\log P_\\theta(x_{b,t+1} \\mid x_{b,\\le t}), \\quad \\text{PPL} = \\exp(\\mathcal{L})",
+      "source_id": "radford_2019_gpt2",
+      "citation_tag": "Radford et al. 2019 / Bengio 2003"
+    },
+    {
+      "label": "自注意力 Softmax 雅可比反向传播 (Attention Softmax Backward)",
+      "latex": "\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{S}_{ij}} = \\mathbf{A}_{ij}\\left(\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{A}_{ij}} - \\sum_{k} \\mathbf{A}_{ik}\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{A}_{ik}}\\right), \\quad \\mathbf{A} = \\operatorname{softmax}(\\mathbf{S})",
+      "source_id": "vaswani_2017_attention",
+      "citation_tag": "Matrix Calculus / Attention Backprop"
+    },
+    {
+      "label": "温度与 Top-k 截断解码分布 (Temperature + Top-k Decoding)",
+      "latex": "P_{T,k}(v \\mid x_{\\le t}) = \\operatorname{softmax}\\!\\left(\\frac{\\operatorname{TopK}_k(\\mathbf{z}_t)}{T}\\right)_v",
+      "source_id": "karpathy_nanogpt",
+      "citation_tag": "nanoGPT / GPT-2 Decoding"
+    }
+  ],
+  "derivation_steps": [
+    "对因果注意力输出 O = A V 求反向传播：dV = Aᵀ dO，dA = dO Vᵀ。",
+    "利用 Softmax 雅可比矩阵 ∂A_ik/∂S_ij = A_ik(δ_kj - A_ij)，证明逐行向量化反传仅需一行公式 dS = A * (dA - sum(dA * A, axis=-1, keepdims=True))，再乘以 1/√d_k 反传至 Q、K。",
+    "在词嵌入查表层 X = W_tok[idx] + W_pos[:T] 中，由于同一 token ID 可能在序列中出现多次，必须使用 `np.add.at(dW_tok, idx, dX)` 做稀疏原位累加，切忌直接用 `dW_tok[idx] += dX`（NumPy 高级索引会丢失重复 ID 梯度！）。"
+  ],
+  "complexity": {
+    "train": "O(steps · B · (T²d + Td² + TdV))",
+    "inference": "每生成 1 个 token 为 O(T²d + TdV)（无 KV Cache）或 O(Td + dV)（带 KV Cache）",
+    "memory": "参数量 O(Vd + Td + d² + dV)，激活需缓存 (Q, K, V, A) 供反传",
+    "note": "在真实大模型中，词表映射层 W_lm 与词嵌入 W_tok 往往采用权重共享 (Weight Tying) 以大幅减少参数量。"
+  },
+  "industrial_pitfalls": [
+    "NumPy `dW[idx] += dX` 重复索引丢梯度陷阱：当序列中字母 `'e'` 出现 3 次时，普通 `+=` 只会写入最后一次的梯度导致数值梯度检验失败；必须使用 `np.add.at(dW, idx, dX)`。",
+    "训练与预测标签错位（Off-by-One 泄露）：输入 `x = ids[i : i+T]` 的目标必须是严格右移一位的 `y = ids[i+1 : i+T+1]`；若错写成 `y = x`，模型会通过恒等残差瞬间把损失降为 0 却完全学不到语言规律。",
+    "温度 T → 0 或 Top-k 边界异常：解码时必须防止 `T <= 0` 除零并保证 `k` 钳位在 `[1, vocab_size]` 范围内。"
+  ],
+  "reading_checkpoints": [
+    "在词表大小 V = 65 的真实莎士比亚语料上，一个完全随机未训练语言模型的理论交叉熵损失和困惑度 (PPL) 分别是多少？（提示：ln(65) ≈ 4.174，PPL = 65.0）",
+    "在自注意力反向传播中，为什么被因果掩码屏蔽的上三角位置 (j > i) 对应的注意力权重 A_ij = 0 会自动把反向梯度 dS_ij 也精确置零？",
+    "为什么把解码温度 T 从 0.4 提高到 1.4 时，采样文本会变得更有创造力但也更容易出现拼写乱码？Top-k 截断如何抑制长尾垃圾 token？"
+  ],
+  "implementation_tasks": [
+    "实现 `CharTokenizer`：从真实莎士比亚语料构建确定性字符词表与 `encode / decode`。",
+    "实现 `causal_lm_loss_and_grad(logits, targets)`：计算 `(B, T, V)` 序列平均交叉熵损失与精确 `dlogits`。",
+    "实现 `MicroGPT.forward_cache` 与完整解析反向传播 `MicroGPT.backward`（含 Softmax 雅可比、Q/K/V 梯度与 `np.add.at` 词嵌入反传）。",
+    "实现 `MicroGPT.fit`（Adam 训练闭环）与 `MicroGPT.generate`（支持温度缩放与 Top-k 截断采样）。"
+  ],
+  "research_questions": [
+    "拖动右侧可视化中的『解码温度 T』（0.3 → 1.5）与『Top-k』（3 → 30），观察你亲手训练的 Micro-GPT 在同一莎士比亚提示词下生成的文本流与 Next-Token 概率分布有何变化？",
+    "观察真实因果注意力热力图：每个字符位置在预测下一个字符时，除了紧邻的前一个字符外，还会关注更早的哪些空格、冒号或首字母位置？"
+  ],
+  "visualizer": {
+    "kind": "micro_gpt_lm_viz",
+    "title": "Micro-GPT 困惑度训练曲线、真实莎士比亚因果注意力热力图与实时温度/Top-k 生成",
+    "description": "在公版 Tiny Shakespeare 真实文本上，现场运行你手写的因果注意力反向传播与 Adam 训练循环，展示困惑度下降、字符级因果注意力矩阵、Top-8 下词概率与实时解码生成文本。",
+    "controls": [
+      {
+        "key": "temperature",
+        "label": "解码温度 (T)",
+        "type": "slider",
+        "min": 0.3,
+        "max": 1.5,
+        "step": 0.1,
+        "default": 0.7
+      },
+      {
+        "key": "top_k",
+        "label": "Top-k 截断 (k)",
+        "type": "slider",
+        "min": 3,
+        "max": 30,
+        "step": 3,
+        "default": 12
+      }
+    ]
+  }
+}

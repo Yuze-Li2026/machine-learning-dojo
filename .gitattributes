@@ -1,0 +1,9 @@
+# Normalize line endings across Windows, macOS, and Linux clones
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+
+# Preserve exact raw bytes (SHA-256 verified) for all bundled public datasets
+datasets/raw/** binary
+*.gz binary
+*.csv binary

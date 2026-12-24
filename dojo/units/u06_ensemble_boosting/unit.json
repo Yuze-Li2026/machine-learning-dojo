@@ -1,0 +1,126 @@
+{
+  "id": "ensemble-boosting",
+  "order": 6,
+  "stage": "阶段二 · 非线性模型、核方法与集成学习",
+  "stage_en": "Stage II · Nonlinear Models, Kernels & Ensembles",
+  "title": "集成学习：随机森林（Bagging）与梯度提升树（GBDT）",
+  "title_en": "Random Forests & Gradient Boosting Machines",
+  "subtitle": "在葡萄牙红葡萄酒理化感官质量真实数据上，对比随机森林降方差与梯度提升逐阶段降偏差的本质机理",
+  "difficulty": "Intermediate",
+  "estimated_minutes": 65,
+  "prerequisites": [
+    "完成 Unit 05（CART 决策树分裂）",
+    "自助抽样 (Bootstrap) 与随机变量均值方差性质",
+    "函数空间梯度下降 (Functional Gradient Descent) 思想"
+  ],
+  "dataset_id": "uci_wine_quality_red",
+  "business_scenario": {
+    "title": "酿酒工艺理化指标驱动的红酒感官品质预测",
+    "domain": "工业质量控制 · 非线性回归",
+    "problem": "葡萄牙 Vinho Verde 产区酒厂采集了 1,599 批次红葡萄酒的 11 项实验室理化测量值（挥发性酸、柠檬酸、残糖、氯化物、硫酸盐、酒精度等）与专业品酒师盲评得分。化学成分与口感之间存在高度非线性的交互效应，单棵浅树欠拟合、单棵深树高方差。",
+    "decision_impact": "品控部门需要稳定可靠的非线性模型，既能提前识别低分瑕疵批次（如高挥发性酸与低硫酸盐组合），又能明确指出最影响品质的理化工艺参数。",
+    "evaluation_focus": "同时实现并对比 Breiman (2001) 随机森林与 Friedman (2001) 梯度提升回归树，在真实测试集上显著超越单棵决策树与线性基准，并追踪逐阶段残差收敛过程。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "breiman_2001_rf",
+      "section": "Sections 1–2 (Bagging, Random Feature Selection & Generalization Error Bound)",
+      "focus": "理解为何除了样本 Bootstrap 之外，每个分裂节点随机抽取子特征能降低树间相关性 ρ，从而压低集成方差。",
+      "essential": true
+    },
+    {
+      "source_id": "friedman_2001_gbm",
+      "section": "Sections 1–3 & Algorithm 1 (Gradient Boosting & Shrinkage Regularization)",
+      "focus": "理解 GBDT 如何把残差视为平方损失关于预测函数 F(x) 的负梯度，并通过学习率 η（shrinkage）逐步逼近真实函数。",
+      "essential": true
+    },
+    {
+      "source_id": "esl_2009",
+      "section": "Chapter 10.1–10.10 (Boosting and Additive Trees) & Chapter 15 (Random Forests)",
+      "focus": "系统对比 Bagging（并行降方差）与 Boosting（串行降偏差）的统计学机理。",
+      "essential": true
+    },
+    {
+      "source_id": "islp_2023",
+      "section": "Chapter 8.2 (Bagging, Random Forests, Boosting)",
+      "focus": "结合实践理解树数量 M、学习率 η 与树深度 d 三个核心超参数的相互作用。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "回归树节点平方误差下降 (SSE Reduction)",
+      "latex": "\\Delta \\text{SSE}(t, j, s) = \\sum_{i \\in t}(y_i - \\bar{y}_t)^2 - \\sum_{i \\in t_L}(y_i - \\bar{y}_{t_L})^2 - \\sum_{i \\in t_R}(y_i - \\bar{y}_{t_R})^2",
+      "source_id": "esl_2009",
+      "citation_tag": "ESL §9.2.2"
+    },
+    {
+      "label": "随机森林集成方差分解 (Correlated Ensemble Variance)",
+      "latex": "\\operatorname{Var}\\!\\left(\\frac{1}{B}\\sum_{b=1}^{B} T_b(\\mathbf{x})\\right) = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2",
+      "source_id": "esl_2009",
+      "citation_tag": "ESL §15.2 / Breiman 2001"
+    },
+    {
+      "label": "梯度提升伪残差与前向分步加法模型 (Stagewise GBDT)",
+      "latex": "r_{im} = -\\left[\\frac{\\partial L(y_i, F(\\mathbf{x}_i))}{\\partial F(\\mathbf{x}_i)}\\right]_{F=F_{m-1}} = y_i - F_{m-1}(\\mathbf{x}_i), \\quad F_m(\\mathbf{x}) = F_{m-1}(\\mathbf{x}) + \\eta\\, h_m(\\mathbf{x})",
+      "source_id": "friedman_2001_gbm",
+      "citation_tag": "Friedman 2001, Alg. 1"
+    }
+  ],
+  "derivation_steps": [
+    "推导 B 棵同分布、两两相关系数为 ρ 的随机变量均值的方差 ρσ² + (1-ρ)σ²/B，解释 Breiman (2001) 为何在 Bootstrap 基础上再引入每节点随机特征子集以压低 ρ（ESL §15.2）。",
+    "将经验风险 L(F) = Σ ½(y_i - F(x_i))² 视作关于预测向量 F ∈ Rⁿ 的函数，求负梯度 -∂L/∂F(x_i) = y_i - F(x_i)，证明 GBDT 本质是在函数空间执行最速下降（Friedman 2001）。",
+    "对比浅树（高偏差低方差，适配 Boosting）与深树（低偏差高方差，适配 Random Forest）的互补统计学分工。"
+  ],
+  "complexity": {
+    "train": "RF: O(B · m_try · n · Q · depth)（完全可并行） | GBDT: O(M · d · n · Q · depth)（串行迭代）",
+    "inference": "O(M · depth) / 样本",
+    "memory": "O(M · 2^{depth})",
+    "note": "分位数直方图切分（候选点数 Q=16..256）正是 LightGBM / XGBoost hist 将建树速度提升数十倍的核心工程技巧。"
+  },
+  "industrial_pitfalls": [
+    "GBDT 不做早停（Early Stopping）引发过拟合：与随机森林不同，GBDT 树数 M 过大或学习率 η 过高时会持续拟合训练集残差噪声，线上必须监控验证集早停。",
+    "特征重要性偏差：基于训练分裂增益 (MDI) 的特征重要性容易高估连续/高基数特征，高可靠归因应配合置换重要性 (Permutation Importance) 或 SHAP。",
+    "异常值放大残差：平方损失 (L2) 下单个极端离群点会产生巨大残差主导后续弱树，工业表格建模对噪声目标常切换为 Huber / L1 损失。"
+  ],
+  "reading_checkpoints": [
+    "在随机森林的方差公式 ρσ² + (1-ρ)σ²/B 中，当树数量 B → ∞ 时方差极限是多少？随机特征子集如何进一步降低这一极限？",
+    "在平方损失下，GBDT 第 m 棵弱学习器拟合的目标为何恰好是上一轮的残差 y - F_{m-1}(x)？如果换成绝对值损失 L1，伪残差会变成什么？",
+    "为什么 Friedman (2001) 发现较小的 shrinkage 学习率 η 配更多弱树，通常比大 η 配少量树泛化更好？"
+  ],
+  "implementation_tasks": [
+    "实现 `RegressionTree`：使用平方误差（方差）最小化与分位数候选切分点（支持 `max_features` 随机子采样）。",
+    "实现 `RandomForestRegressor`：自助重采样 + 节点随机特征子集 + 集成均值预测，支持按前 m 棵树 staged 预测。",
+    "实现 `GradientBoostingRegressor`：以均值 F₀ 初始化，每轮用浅回归树拟合残差 r = y - F，以步长 η 更新 F，支持 `staged_predict(X)`。",
+    "记录真实特征分裂增益累计值 `feature_importances_`，输出可解释的酿酒理化影响排序。"
+  ],
+  "research_questions": [
+    "观察右侧可视化中随机森林与 GBDT 随树数 M 增长的测试集 RMSE 曲线：当学习率 η 从 0.10 增大到 0.45 时，GBDT 测试集误差为何先降后升（过拟合），而随机森林几乎不会随树数增加而过拟合？",
+    "观察真实残差标准差衰减图与特征重要性：哪些理化指标（如 `alcohol`, `volatile acidity`, `sulphates`）对红酒评分的贡献最大？"
+  ],
+  "visualizer": {
+    "kind": "ensemble_boosting_trace",
+    "title": "Random Forest vs. GBDT 逐阶段误差演化、残差收缩与特征增益",
+    "description": "在 UCI 葡萄牙红酒品质 1,599 份真实样本上，实时对比你手写的单棵树、随机森林与梯度提升树随集成规模 M 演化的真实训练/测试误差及伪残差分布收缩。",
+    "controls": [
+      {
+        "key": "n_estimators",
+        "label": "集成树数量 (M)",
+        "type": "slider",
+        "min": 8,
+        "max": 40,
+        "step": 4,
+        "default": 24
+      },
+      {
+        "key": "learning_rate",
+        "label": "GBDT 学习率 (η)",
+        "type": "slider",
+        "min": 0.05,
+        "max": 0.5,
+        "step": 0.05,
+        "default": 0.15
+      }
+    ]
+  }
+}

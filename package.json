@@ -1,0 +1,50 @@
+{
+  "name": "machine-learning-dojo",
+  "version": "1.0.0",
+  "private": false,
+  "description": "An open-source, primary-source-grounded interactive Machine Learning Dojo with real dataset tasks and live internal computation visualizations.",
+  "license": "MIT",
+  "homepage": "https://yuze-li2026.github.io/machine-learning-dojo/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Yuze-Li2026/machine-learning-dojo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Yuze-Li2026/machine-learning-dojo/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "sync-bundle": "node scripts/run_python.mjs scripts/sync_web_bundle.py",
+    "dev:web": "vite",
+    "dev:runner": "node scripts/run_python.mjs server/runner_server.py",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/run_python.mjs scripts/sync_web_bundle.py && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "verify": "node scripts/run_python.mjs dojo.py verify-provenance && node scripts/run_python.mjs dojo.py check-all && node scripts/run_python.mjs -m unittest discover -s tests -v"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "codemirror": "^6.0.1",
+    "echarts": "^6.1.0",
+    "katex": "^0.16.22",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.7",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

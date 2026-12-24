@@ -1,0 +1,126 @@
+{
+  "id": "logistic-regression",
+  "order": 3,
+  "stage": "阶段一 · 监督学习与统计基石",
+  "stage_en": "Stage I · Supervised Foundations & Statistical Learning",
+  "title": "逻辑回归、最大似然估计与临床风险阈值",
+  "title_en": "Logistic Regression, MLE & Clinical Risk Thresholding",
+  "subtitle": "在威斯康星乳腺肿瘤细针穿刺诊断数据上，从零推导交叉熵与 ROC 曲线并权衡假阴性临床代价",
+  "difficulty": "Foundation",
+  "estimated_minutes": 50,
+  "prerequisites": [
+    "完成 Unit 01–02（梯度优化与 L2 正则化）",
+    "伯努利分布与对数似然函数",
+    "混淆矩阵（TP / FP / FN / TN）基础概念"
+  ],
+  "dataset_id": "uci_breast_cancer",
+  "business_scenario": {
+    "title": "乳腺肿块细胞核形态学良恶性辅助筛查",
+    "domain": "肿瘤病理 · 临床风险分层",
+    "problem": "威斯康星大学医院通过数字化细针穿刺（FNA）病理图像提取了 569 例样本的 30 项细胞核几何形态特征（半径、纹理、周长、凹度等）。模型需要输出每个样本为恶性肿瘤（y=1）的校准概率，辅助病理医师进行优先级复核。",
+    "decision_impact": "在癌症筛查中，漏诊一例恶性肿瘤（假阴性 FN）的生命代价远高于复检一例良性样本（假阳性 FP）。因此不能盲目使用默认 0.5 阈值，必须结合 ROC 曲线与业务召回率要求审慎决策。",
+    "evaluation_focus": "保证 Sigmoid 与对数损失在大 logits 下不发生数值上溢/下溢，通过梯度数值校验，并在测试集上实现高 ROC-AUC 与可控敏感度。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "cox_1958_logistic",
+      "section": "Sections 1–3 (The Logistic Model for Binary Sequences)",
+      "focus": "了解对数几率（log-odds）线性假设的统计学起源。",
+      "essential": true
+    },
+    {
+      "source_id": "cs229_notes",
+      "section": "Part I, Section 2.1 (Classification and Logistic Regression)",
+      "focus": "从伯努利最大似然估计推导二元交叉熵（负对数似然）及其与线性回归形式一致的梯度表达式。",
+      "essential": true
+    },
+    {
+      "source_id": "islp_2023",
+      "section": "Chapter 4.3 & 4.4.3 (Logistic Regression, Sensitivity, Specificity & ROC Curves)",
+      "focus": "理解决策阈值移动如何沿着 ROC 曲线权衡真阳性率（敏感度）与假阳性率。",
+      "essential": true
+    },
+    {
+      "source_id": "bishop_prml_2006",
+      "section": "Chapter 4.3.2 (Logistic Regression & Convexity of Cross-Entropy)",
+      "focus": "证明正则化交叉熵的 Hessian 矩阵正定，从而保证唯一全局最优解。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "Sigmoid 概率映射 (Logistic Function)",
+      "latex": "\\sigma(z) = \\frac{1}{1 + e^{-z}}, \\quad P(y=1 \\mid \\mathbf{x}) = \\sigma(\\mathbf{x}^\\top \\mathbf{w} + b)",
+      "source_id": "cs229_notes",
+      "citation_tag": "CS229 §2.1"
+    },
+    {
+      "label": "L2 正则化二元交叉熵损失 (Regularized Negative Log-Likelihood)",
+      "latex": "\\mathcal{L}(\\mathbf{w}, b) = -\\frac{1}{n}\\sum_{i=1}^{n}\\Big[y_i \\log \\hat{p}_i + (1-y_i)\\log(1-\\hat{p}_i)\\Big] + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2",
+      "source_id": "bishop_prml_2006",
+      "citation_tag": "PRML §4.3.2"
+    },
+    {
+      "label": "交叉熵梯度 (Log-Likelihood Gradient)",
+      "latex": "\\nabla_{\\mathbf{w}}\\mathcal{L} = \\frac{1}{n}\\mathbf{X}^\\top(\\hat{\\mathbf{p}} - \\mathbf{y}) + \\lambda \\mathbf{w}, \\quad \\frac{\\partial \\mathcal{L}}{\\partial b} = \\frac{1}{n}\\sum_{i=1}^{n}(\\hat{p}_i - y_i)",
+      "source_id": "cs229_notes",
+      "citation_tag": "CS229 §2.1"
+    }
+  ],
+  "derivation_steps": [
+    "从对数几率 log(p/(1-p)) = xᵀw + b 反解出 Sigmoid 函数 σ(z) = 1/(1+e⁻ᶻ)，并证明其导数满足 σ'(z) = σ(z)(1-σ(z))（CS229 §2.1）。",
+    "写出伯努利负对数似然（二元交叉熵），利用 σ'(z) 与对数导数精确抵消分母，导出简洁梯度 (1/n) Xᵀ(p̂ - y)（PRML §4.3.2）。",
+    "推导交叉熵的 Hessian 矩阵 H = (1/n) Xᵀ R X + λI（其中 R_ii = p̂_i(1-p̂_i) > 0），证明其全局严格凸性。"
+  ],
+  "complexity": {
+    "train": "Batch GD: O(T · nd) | Newton/IRLS: O(T · (nd² + d³))",
+    "inference": "O(d) / 样本",
+    "memory": "O(nd + d)",
+    "note": "因为目标严格凸，生产级库（如 scikit-learn / LibLinear）常使用 L-BFGS 二阶拟牛顿法在几十步内达到机器精度。"
+  },
+  "industrial_pitfalls": [
+    "数值溢出与 log(0) NaN：直接写 `-y*np.log(p)` 当 logits 很大时 p 舍入为 1.0 导致 `log(0)=-inf`；必须使用恒等式 `logaddexp(0, z) - y * z`。",
+    "线性可分无正则化发散：当训练数据线性可分且 λ=0 时，MLE 权重范数 ‖w‖ → ∞ 以把概率推向严格 0/1，必须配置 L2 正则化。",
+    "把默认 0.5 当金科玉律：在医疗漏诊、金融欺诈等不对称代价业务中，必须先校准概率再结合代价矩阵与 ROC/PR 曲线选定阈值 τ。"
+  ],
+  "reading_checkpoints": [
+    "为什么分类问题不使用 MSE 配合 Sigmoid？（提示：分析损失函数的非凸性与梯度饱和现象）",
+    "在数值实现中，直接计算 `1 / (1 + np.exp(-z))` 当 `z = -1000` 时为何会溢出？如何用分段公式与 log-sum-exp 技巧消除 NaN？",
+    "为什么 ROC-AUC 对类别不平衡相对稳健，但真正上线临床决策时仍需要查看特定阈值下的 FN 数量？"
+  ],
+  "implementation_tasks": [
+    "实现数值稳定的 `sigmoid(z)`：在 `z = ±1000` 时均不产生 `overflow` 警告或 `NaN`。",
+    "实现 `bce_loss_and_grad(X, y, w, b, lam)`：数值稳定的 L2 正则化二元交叉熵及解析梯度。",
+    "实现 `LogisticRegression.fit / predict_proba / predict`：支持自定义决策阈值 `threshold`。",
+    "实现 `compute_roc_curve(y_true, y_prob)`：按概率降序精确计算真实 FPR、TPR 数组与梯形积分 AUC。"
+  ],
+  "research_questions": [
+    "拖动右侧可视化中的『临床恶性判定阈值 τ』，当 τ 从 0.50 降至 0.20 时，测试集上的恶性漏诊数 (FN) 与误报数 (FP) 发生了怎样的定量变化？",
+    "如果去掉 L2 正则化 (`lam = 0`) 且数据线性可分，逻辑回归的权重范数 `||w||₂` 在训练无穷步后会发生什么现象？"
+  ],
+  "visualizer": {
+    "kind": "logistic_boundary_roc",
+    "title": "真实概率决策曲面、ROC 曲线与临床风险阈值推演",
+    "description": "使用你的逻辑回归模型在 UCI 乳腺肿瘤 569 例真实活检样本上输出测试集后验概率、ROC 曲线、实时混淆矩阵以及主形态学特征的二维概率边界。",
+    "controls": [
+      {
+        "key": "threshold",
+        "label": "临床判定阈值 (τ)",
+        "type": "slider",
+        "min": 0.05,
+        "max": 0.95,
+        "step": 0.05,
+        "default": 0.5
+      },
+      {
+        "key": "lam",
+        "label": "L2 正则化 (λ)",
+        "type": "slider",
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "default": 0.05
+      }
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "self-attention",
+  "order": 12,
+  "stage": "阶段五 · 现代 Transformer 架构",
+  "stage_en": "Stage V · Modern Transformer Architecture",
+  "title": "Transformer 完整块：多头自注意力、LayerNorm、GELU 与残差流",
+  "title_en": "Multi-Head Self-Attention & Complete Pre-LN Transformer Block",
+  "subtitle": "逐行对照 Vaswani et al. (2017)、Ba et al. (2016) 与 Xiong et al. (ICML 2020)，从零组装现代 LLM 核心 Pre-LN Transformer Block",
+  "difficulty": "Advanced",
+  "estimated_minutes": 80,
+  "prerequisites": [
+    "完成 Unit 09（MLP 与 Softmax 稳定化）与 Unit 10（现代优化）",
+    "张量重塑与矩阵分块乘法",
+    "独立随机变量内积方差性质 Var(q·k) = d_k"
+  ],
+  "dataset_id": "uci_digits",
+  "business_scenario": {
+    "title": "从独立注意力算子到可深层堆叠的现代 Pre-LN Transformer 架构核心",
+    "domain": "现代基础模型 · Transformer 架构工程",
+    "problem": "仅有孤立的自注意力层无法训练深层序列或视觉模型：缺少 1/√d_k 缩放会触发 Softmax 熵坍缩，缺少残差连接会引发梯度消失，而 LayerNorm 放在残差块外部（Post-LN）还是内部（Pre-LN）直接决定 8 层以上网络在初始化阶段的激活与梯度稳定性。",
+    "decision_impact": "本单元将 8×8 真实 NIST 手写数字展开为 8 个行块 Patch 序列，带你亲手实现现代 GPT / Llama / ViT 的全部核心模块（位置编码、因果/双向多头注意力、LayerNorm、GELU 前馈层与 Pre-LN 残差流），并在 8 层深度堆叠中实证 Pre-LN vs. Post-LN 动力学差异。",
+    "evaluation_focus": "校验位置编码周期性、注意力概率守恒与零未来泄露因果掩码、置换等变性、1/√d_k 熵坍缩实证、LayerNorm 零均值单位方差特性，以及完整 Pre-LN / Post-LN 8 层前向传播稳定性。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "vaswani_2017_attention",
+      "section": "Sections 3.2, 3.3, 3.5 & Footnote 4 (Attention Is All You Need, arXiv:1706.03762)",
+      "focus": "逐公式精读 Eq. (1) 缩放点积注意力、多头投影拼接、Position-wise FFN 与脚注 4 的方差推导。",
+      "essential": true
+    },
+    {
+      "source_id": "ba_2016_layernorm",
+      "section": "Section 3 (Layer Normalization along Hidden Feature Dimension)",
+      "focus": "理解为何序列模型在每个 token 的隐藏维内部做归一化，从而彻底摆脱对 mini-batch 大小和序列长度的依赖。",
+      "essential": true
+    },
+    {
+      "source_id": "xiong_2020_preln",
+      "section": "Sections 2–4 (Pre-LN vs. Post-LN Transformer Stability)",
+      "focus": "理解为何现代大语言模型（GPT-2/3/Llama）几乎全部将 LayerNorm 移入残差支路内部（Pre-LN），以保持主干恒等梯度高速公路畅通。",
+      "essential": true
+    },
+    {
+      "source_id": "hendrycks_2016_gelu",
+      "section": "Section 2 (GELU Definition & Tanh Approximation)",
+      "focus": "理解平滑概率门控激活函数 GELU 相比硬截断 ReLU 在 Transformer FFN 中的优势。",
+      "essential": false
+    },
+    {
+      "source_id": "he_2016_resnet",
+      "section": "Section 3 (Deep Residual Learning Formulation y = F(x) + x)",
+      "focus": "理解残差恒等捷径如何消除深层网络退化问题。",
+      "essential": false
+    },
+    {
+      "source_id": "harvard_annotated_transformer",
+      "section": "Attention, MultiHeadedAttention, SublayerConnection & PositionwiseFeedForward",
+      "focus": "对照论文原话与逐行代码，核验工程实现细节。",
+      "essential": true
+    },
+    {
+      "source_id": "alammar_illustrated_transformer",
+      "section": "Self-Attention Matrix Calculation, Multi-Headed Attention & Residual LayerNorm",
+      "focus": "辅助建立 Q/K/V 矩阵维度变换与多头拼接的几何直觉。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "缩放点积注意力 (Scaled Dot-Product Attention)",
+      "latex": "\\operatorname{Attention}(\\mathbf{Q}, \\mathbf{K}, \\mathbf{V}) = \\operatorname{softmax}\\!\\left(\\frac{\\mathbf{Q}\\mathbf{K}^\\top}{\\sqrt{d_k}} + \\mathbf{M}\\right)\\mathbf{V}",
+      "source_id": "vaswani_2017_attention",
+      "citation_tag": "Vaswani et al. 2017, Eq. (1)"
+    },
+    {
+      "label": "层归一化 (Layer Normalization)",
+      "latex": "\\operatorname{LN}(\\mathbf{x}) = \\boldsymbol{\\gamma} \\odot \\frac{\\mathbf{x} - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}} + \\boldsymbol{\\beta}, \\quad \\mu = \\frac{1}{d}\\sum_{j=1}^{d} x_j, \\; \\sigma^2 = \\frac{1}{d}\\sum_{j=1}^{d}(x_j - \\mu)^2",
+      "source_id": "ba_2016_layernorm",
+      "citation_tag": "Ba et al. 2016, Eq. (4)"
+    },
+    {
+      "label": "高斯误差线性单元 (GELU Approximation)",
+      "latex": "\\operatorname{GELU}(x) = x\\,\\Phi(x) \\approx \\frac{1}{2}x\\left(1 + \\tanh\\!\\left[\\sqrt{\\frac{2}{\\pi}}\\left(x + 0.044715\\,x^3\\right)\\right]\\right)",
+      "source_id": "hendrycks_2016_gelu",
+      "citation_tag": "Hendrycks & Gimpel 2016"
+    },
+    {
+      "label": "现代 Pre-LN Transformer 残差块 (Pre-LN Block)",
+      "latex": "\\mathbf{H} = \\mathbf{X} + \\operatorname{MHA}(\\operatorname{LN}_1(\\mathbf{X})), \\quad \\mathbf{Y} = \\mathbf{H} + \\operatorname{FFN}_{\\text{GELU}}(\\operatorname{LN}_2(\\mathbf{H}))",
+      "source_id": "xiong_2020_preln",
+      "citation_tag": "Xiong et al. ICML 2020"
+    }
+  ],
+  "derivation_steps": [
+    "证明独立零均值单位方差向量 q, k ∈ R^{d_k} 的点积方差 Var(q·k) = d_k，因此除以 √d_k 使 logits 方差恒为 1，避免进入 Softmax 零梯度饱和区（Vaswani 脚注 4）。",
+    "对比 Pre-LN（残差主干不被 LN 截断：∂Y/∂X 包含恒等矩阵 I）与 Post-LN（每层主干都被 1/σ 缩放）在 L 层堆叠后的激活范数与梯度传播差异（Xiong et al. 2020）。",
+    "验证正弦位置编码 PE(pos + k) 可表示为 PE(pos) 的线性旋转矩阵变换（Vaswani §3.5）。"
+  ],
+  "complexity": {
+    "train": "MHA: O(L²·d + L·d²) | FFN: O(L·d·d_ff)",
+    "inference": "自回归生成时配合 KV Cache 单步为 O(L·d + d²)，总生成 O(L²·d)",
+    "memory": "注意力矩阵占 O(h · L²) 显存（推动 FlashAttention IO-aware 融合算子诞生）",
+    "note": "当序列长度 L 远大于 d_model 时，O(L²) 注意力成为瓶颈；短序列时 O(L·d·d_ff) 的 FFN（通常 d_ff = 4d）占主要 FLOPs。"
+  },
+  "industrial_pitfalls": [
+    "因果掩码错放在 Softmax 之后：若先 Softmax 再置零上三角，每行概率和不再为 1 且已产生未来 token 泄露；必须在 Softmax 前将屏蔽位置置为 -∞（或 -1e9）。",
+    "Post-LN 无 Warmup 直接训练发散：早期大梯度冲击输出层附近 LN 雅可比矩阵；生产大模型统一采用 Pre-LN（或 RMSNorm）+ 残差分支输出权重按 1/√(2L) 缩放初始化（GPT-2 技巧）。",
+    "LayerNorm 忘记加 ε：当某个 token 特征向量偶然接近常数时，方差 σ² ≈ 0 会引发除零 NaN。"
+  ],
+  "reading_checkpoints": [
+    "为什么不加位置编码时，双向自注意力满足『置换等变性』，无法区分 'dog bites man' 与 'man bites dog'？",
+    "为什么 Transformer 使用 LayerNorm（跨特征维归一化）而非 CNN 常用的 BatchNorm（跨批次维归一化）？",
+    "在 8 层深度的 Pre-LN Transformer 中，为什么残差流范数 ‖x_l‖ 会随层数缓慢平稳增长，而 Post-LN 强行在每层重置范数却会削弱恒等梯度通道？"
+  ],
+  "implementation_tasks": [
+    "实现 `softmax`, `sinusoidal_positional_encoding`, `scaled_dot_product_attention`, `multi_head_attention`。",
+    "实现 `layer_norm(X, gamma, beta, eps)` 与 `gelu(x)`。",
+    "实现 `transformer_block_forward(X, block_weights, num_heads, causal, pre_ln, scale)`，同时支持 Pre-LN 与 Post-LN 两种残差归一化拓扑。"
+  ],
+  "research_questions": [
+    "在右侧可视化中切换『Pre-LN vs Post-LN』与『1/√d_k 缩放』：观察 8 层堆叠的真实残差流范数演化曲线以及 d_k=256 下的 Softmax 熵坍缩曲线！",
+    "切换『因果掩码 (Decoder / GPT)』与『双向模式 (Encoder / ViT)』，观察真实 NIST 数字 8 行块上的 4 头注意力矩阵形态变化。"
+  ],
+  "visualizer": {
+    "kind": "self_attention_matrix",
+    "title": "多头注意力热力图、1/√d_k 熵坍缩实证、8 层 Pre-LN/Post-LN 残差流与位置编码谱",
+    "description": "使用你手写的完整 Transformer Block，在真实 NIST 手写数字行块序列上展示 4 头注意力、Vaswani 脚注 4 缩放实证、8 层残差流激活范数对比及正弦位置编码频谱。",
+    "controls": [
+      {
+        "key": "causal",
+        "label": "注意力模式",
+        "type": "select",
+        "options": [
+          { "label": "双向自注意力 (Encoder / ViT)", "value": "false" },
+          { "label": "因果掩码自注意力 (Decoder / GPT)", "value": "true" }
+        ],
+        "default": "false"
+      },
+      {
+        "key": "scale",
+        "label": "1/√d_k 缩放因子",
+        "type": "select",
+        "options": [
+          { "label": "开启 1/√d_k 缩放 (论文标准)", "value": "true" },
+          { "label": "关闭缩放 (观察 Softmax 饱和)", "value": "false" }
+        ],
+        "default": "true"
+      },
+      {
+        "key": "sample_digit",
+        "label": "NIST 手写样本数字",
+        "type": "slider",
+        "min": 0,
+        "max": 9,
+        "step": 1,
+        "default": 8
+      }
+    ]
+  }
+}

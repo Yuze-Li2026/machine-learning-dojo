@@ -1,0 +1,126 @@
+{
+  "id": "calibration-shap",
+  "order": 14,
+  "stage": "阶段六 · 潜变量推断、可信 ML 与语言模型闭环",
+  "stage_en": "Stage VI · Latent Variables, Trustworthy ML & Autoregressive LM",
+  "title": "工业可信 ML：温度缩放校准、ECE 可靠性图与 Shapley 可解释归因",
+  "title_en": "Probability Calibration (ECE / Temp Scaling), Permutation & Shapley Attribution",
+  "subtitle": "对照 Guo et al. (ICML 2017) 与 Lundberg & Lee (NeurIPS 2017 SHAP)，在乳腺肿瘤诊断上校准过度自信概率并给出严格满足效率公理的个案归因",
+  "difficulty": "Advanced",
+  "estimated_minutes": 65,
+  "prerequisites": [
+    "完成 Unit 03（逻辑回归与交叉熵）与 Unit 06（集成模型）",
+    "凸优化基础与单变量极小化",
+    "合作博弈论 Shapley 值边际贡献直觉"
+  ],
+  "dataset_id": "uci_breast_cancer",
+  "business_scenario": {
+    "title": "临床高风险 AI 诊断系统的概率校准审计与单病例可解释决策报告",
+    "domain": "医疗 AI 合规 · 可信与可解释机器学习",
+    "problem": "现代深度网络与低正则模型往往『准确率高、概率极度过度自信』——当模型给出 99.5% 恶性概率时，实际阳性率可能只有 85%，导致临床分诊决策严重失真。同时，监管法规与主治医师拒绝无解释的黑盒打分，必须同时回答两个问题：(1) 全局看哪些细胞核特征最影响泛化？(2) 对眼前这一位具体患者，每项特征把恶性概率推高或拉低了多少？",
+    "decision_impact": "温度缩放 (Temperature Scaling) 在严格保持 ROC-AUC 与分类准确率不变的前提下，仅用一个标量 T 即可显著压低期望校准误差 (ECE) 与 Brier 评分；Shapley 值则提供唯一满足局部精度、缺失性与一致性的博弈论公平归因。",
+    "evaluation_focus": "精确实现 ECE / Brier 评分、凸优化温度缩放校准器、置换特征重要性，以及满足精确效率公理 E[f(X)] + Σ φ_j(x) = f(x) 的蒙特卡洛 Shapley 个案解释器。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "guo_2017_calibration",
+      "section": "Sections 2, 3 & 4.2 (Reliability Diagrams, ECE & Temperature Scaling)",
+      "focus": "理解为何高容量模型在训练末期会不断放大 logits 范数导致过度自信，以及单参数温度缩放 σ(z / T) 为何既简单又保序有效。",
+      "essential": true
+    },
+    {
+      "source_id": "lundberg_2017_shap",
+      "section": "Sections 2–3 & Theorem 1 (Additive Feature Attribution & Shapley Uniqueness)",
+      "focus": "理解局部精度 (Local Accuracy)、缺失性 (Missingness) 与一致性 (Consistency) 三大公理为何唯一锁定 Shapley 值。",
+      "essential": true
+    },
+    {
+      "source_id": "breiman_2001_rf",
+      "section": "Section 10 (Variable Importance via Out-of-Bag Feature Permutation)",
+      "focus": "掌握模型无关的置换重要性思想：随机打乱验证集第 j 列破坏其与目标的关联，用指标跌幅衡量真实预测贡献。",
+      "essential": false
+    },
+    {
+      "source_id": "scikit_learn_docs",
+      "section": "User Guide §1.16 (Probability Calibration) & §4.2 (Permutation Feature Importance)",
+      "focus": "对照生产框架文档理解校准集独立划分与置换重要性的相关性注意事项。",
+      "essential": true
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "期望校准误差与 Brier 评分 (ECE & Brier Score)",
+      "latex": "\\text{ECE} = \\sum_{m=1}^{M} \\frac{|B_m|}{n} \\big|\\operatorname{acc}(B_m) - \\operatorname{conf}(B_m)\\big|, \\quad \\text{Brier} = \\frac{1}{n}\\sum_{i=1}^{n}(\\hat{p}_i - y_i)^2",
+      "source_id": "guo_2017_calibration",
+      "citation_tag": "Guo et al. ICML 2017, Eq. (3)"
+    },
+    {
+      "label": "温度缩放校准目标 (Temperature Scaling NLL Minimization)",
+      "latex": "T^* = \\arg\\min_{T > 0} \\; \\mathcal{L}_{\\text{NLL}}\\!\\left(\\sigma(\\mathbf{z}_{\\text{val}} / T),\\; \\mathbf{y}_{\\text{val}}\\right), \\quad \\hat{p}_{\\text{cal}} = \\sigma(z / T^*)",
+      "source_id": "guo_2017_calibration",
+      "citation_tag": "Guo et al. ICML 2017, §4.2"
+    },
+    {
+      "label": "Shapley 边际贡献与局部效率公理 (Shapley Value & Local Accuracy)",
+      "latex": "\\phi_j(\\mathbf{x}) = \\mathbb{E}_{\\pi}\\!\\Big[f(\\mathbf{x}_{S_j(\\pi) \\cup \\{j\\}}) - f(\\mathbf{x}_{S_j(\\pi)})\\Big], \\quad \\mathbb{E}[f(\\mathbf{X})] + \\sum_{j=1}^{d} \\phi_j(\\mathbf{x}) = f(\\mathbf{x})",
+      "source_id": "lundberg_2017_shap",
+      "citation_tag": "Lundberg & Lee NeurIPS 2017, Thm. 1"
+    }
+  ],
+  "derivation_steps": [
+    "证明标量正温度 T > 0 对 logits 做单调缩放 z → z / T 不会改变任何样本间的排序关系，因此 ROC-AUC 与 argmax 预测类别绝对不变（Guo et al. §4.2）。",
+    "展开二元交叉熵关于 s = 1/T 的二阶导数，证明温度缩放是一个严格的 1D 凸优化问题，存在唯一全局最优温度 T*。",
+    "验证沿任意随机特征排列 π 逐步将背景样本的特征替换为目标样本 x 的特征时，所有 d 项边际增量望远镜求和精确等于 f(x) - f(x_bg)，对所有排列取均值即严格满足 Shapley 效率公理。"
+  ],
+  "complexity": {
+    "train": "Temp Scaling: O(n_val) | Perm Importance: O(R · d · C_infer) | MC-Shapley: O(M · d · C_infer)",
+    "inference": "温度缩放仅增加一次标量除法 O(1)",
+    "memory": "O(n_val + d)",
+    "note": "精确枚举 2^d 个特征子集计算 Shapley 值是指数级 O(2^d)；生产实践采用蒙特卡洛排列采样（本单元实现）或树结构多项式时间算法 TreeSHAP。"
+  },
+  "industrial_pitfalls": [
+    "在训练集上拟合校准器：训练集的 logits 已被严重过拟合，用训练集拟合 T 会低估过自信程度；必须使用独立留出的验证/校准集拟合温度 T*。",
+    "高共线性特征导致置换重要性失真：若特征 A 与 B 高度相关（r > 0.95），只打乱 A 时模型仍可通过 B 兜底，导致 A 的置换重要性被低估；此时必须结合 EDA 相关矩阵分组置换。",
+    "用随机背景样本的孤立边缘分布构造不合理样本（Out-of-Distribution）：Shapley 排列采样若把不兼容特征强行拼接，可能查询到模型未曾见过的特征组合区域。"
+  ],
+  "reading_checkpoints": [
+    "当温度 T > 1 时，概率分布是变得更『平缓（软化过度自信）』还是更『尖锐』？如果一个模型欠自信（输出全挤在 0.45–0.55），最优温度 T* 应该大于 1 还是小于 1？",
+    "为什么 Brier 评分可以分解为『校准度 (Reliability) - 分辨率 (Resolution) + 不确定性 (Uncertainty)』？单看准确率为什么会彻底掩盖校准灾难？",
+    "如何仅用一行加和检查，验证你的蒙特卡洛 Shapley 解释器严格满足博弈论『局部精度/效率公理』？"
+  ],
+  "implementation_tasks": [
+    "实现 `expected_calibration_error(y_true, y_prob, n_bins)`：返回 `(ece, brier, bin_stats)`。",
+    "实现 `TemperatureScaling.fit(logits_val, y_val)` 与 `predict_proba(logits)`：通过精确一维优化在验证集上求解最小 NLL 温度 `T_`。",
+    "实现 `permutation_importance(score_fn, X, y, n_repeats, seed)`：计算每个特征在随机置换下的平均指标跌幅与标准差。",
+    "实现 `shapley_local_attribution(predict_fn, X_bg, x_instance, n_samples, seed)`：采用配对排列采样实现严格满足效率公理的局部归因。"
+  ],
+  "research_questions": [
+    "在右侧可视化中调整『过自信放大因子 overconf_scale』（1.0 → 5.0）：观察未校准模型的可靠性曲线如何剧烈偏离 45° 完美对角线、ECE 飙升，而你实现的温度缩放器如何精准反推 T* 将其拉回对角线！",
+    "切换『抽检真实患者序号 patient_idx』，观察局部 Shapley 瀑布图：同一项形态特征在不同病例中是如何推动预测概率正向或负向偏离基线均值 E[f(X)] 的？"
+  ],
+  "visualizer": {
+    "kind": "calibration_shap_viz",
+    "title": "校准前后可靠性图（Reliability Diagram）、温度 NLL 凸曲线、置换重要性与单病例 Shapley 归因",
+    "description": "在 UCI 乳腺肿瘤 569 例真实活检样本上，实测你手写的温度缩放校准、ECE 压降、全局置换特征重要性及满足效率公理的个案 Shapley 瀑布图。",
+    "controls": [
+      {
+        "key": "overconf_scale",
+        "label": "模拟过自信倍率 (α)",
+        "type": "slider",
+        "min": 1.5,
+        "max": 5.0,
+        "step": 0.5,
+        "default": 3.5
+      },
+      {
+        "key": "patient_idx",
+        "label": "解释测试集病例序号",
+        "type": "slider",
+        "min": 0,
+        "max": 19,
+        "step": 1,
+        "default": 2
+      }
+    ]
+  }
+}

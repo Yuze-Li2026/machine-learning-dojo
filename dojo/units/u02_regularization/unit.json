@@ -1,0 +1,123 @@
+{
+  "id": "regularization",
+  "order": 2,
+  "stage": "阶段一 · 监督学习与统计基石",
+  "stage_en": "Stage I · Supervised Foundations & Statistical Learning",
+  "title": "正则化、共线性治理与坐标下降（Ridge & Lasso）",
+  "title_en": "Regularization, Bias–Variance & Coordinate Descent (Ridge & Lasso)",
+  "subtitle": "复现 Efron et al. (2004) 经典糖尿病正则化路径，从零实现 Ridge 与坐标下降 Lasso 及 K 折交叉验证",
+  "difficulty": "Foundation",
+  "estimated_minutes": 55,
+  "prerequisites": [
+    "完成 Unit 01（最小二乘与标准化）",
+    "L1/L2 范数的几何性质与次梯度 (Subgradient)",
+    "交叉验证与偏差-方差分解概念"
+  ],
+  "dataset_id": "efron_diabetes",
+  "business_scenario": {
+    "title": "高共线性血清生化指标的稀疏特征筛选",
+    "domain": "临床医学 · 生物标志物筛选",
+    "problem": "Efron et al. (2004) 糖尿病队列中的 6 项血清检测指标（总胆固醇 s1_tc、低密度脂蛋白 s2_ldl、高密度脂蛋白 s3_hdl 等）存在极强的生理共线性（s1 与 s2 相关系数高达 0.897）。普通最小二乘会给共线性指标分配一正一负极大权重，严重破坏临床解释性并在新队列上产生高方差。",
+    "decision_impact": "临床检验科希望在保持预测精度的前提下，既能压缩高方差系数（Ridge），又能自动淘汰冗余化验项以降低患者检测成本（Lasso 稀疏化）。",
+    "evaluation_focus": "验证软阈值算子与坐标下降 Lasso 精确满足 KKT 最优性条件，复现真实的 Ridge vs. Lasso 正则化系数路径，并通过 K 折交叉验证定位最佳 λ。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "tibshirani_1996_lasso",
+      "section": "Sections 2 & 3 (The Lasso Definition & Geometry of L1 Constraint)",
+      "focus": "理解为何 L1 约束棱角会产生精确为零的稀疏系数，而 L2 球约束仅做平滑压缩。",
+      "essential": true
+    },
+    {
+      "source_id": "hoerl_kennard_1970",
+      "section": "Section 1–2 (Ridge Estimator (XᵀX + λI)⁻¹ Xᵀy)",
+      "focus": "理解在病态矩阵对角线加上 λI 如何改善特征值下界、以微小偏差换取方差的显著降低。",
+      "essential": true
+    },
+    {
+      "source_id": "efron_2004_lars",
+      "section": "Section 1–2 (Diabetes Data & Lasso Coefficient Path)",
+      "focus": "对照论文原图观察 10 项真实糖尿病指标随惩罚强度变化进入模型的顺序。",
+      "essential": true
+    },
+    {
+      "source_id": "esl_2009",
+      "section": "Chapter 3.4 (Shrinkage Methods: Ridge & Lasso) & Chapter 7.10 (Cross-Validation)",
+      "focus": "推导单坐标软阈值解析解以及 K 折交叉验证的偏差-方差权衡。",
+      "essential": true
+    },
+    {
+      "source_id": "islp_2023",
+      "section": "Chapter 6.2 (Shrinkage Methods: Ridge Regression & The Lasso)",
+      "focus": "结合几何菱形/圆形约束图解直观对比 L1 稀疏特征选择与 L2 系数收缩，并复习 K 折交叉验证选参。",
+      "essential": true
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "岭回归闭式解 (Ridge Regression)",
+      "latex": "\\hat{\\mathbf{w}}_{\\text{ridge}} = \\arg\\min_{\\mathbf{w}} \\left\\{ \\frac{1}{2n}\\|\\mathbf{X}\\mathbf{w} - \\mathbf{y}_c\\|_2^2 + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2 \\right\\} = (\\mathbf{X}^\\top \\mathbf{X} + n\\lambda \\mathbf{I})^{-1} \\mathbf{X}^\\top \\mathbf{y}_c",
+      "source_id": "hoerl_kennard_1970",
+      "citation_tag": "Hoerl & Kennard 1970 / ESL §3.4.1"
+    },
+    {
+      "label": "Lasso 目标函数 (L1 Penalized Least Squares)",
+      "latex": "\\hat{\\mathbf{w}}_{\\text{lasso}} = \\arg\\min_{\\mathbf{w}} \\left\\{ \\frac{1}{2n}\\|\\mathbf{X}\\mathbf{w} - \\mathbf{y}_c\\|_2^2 + \\lambda \\|\\mathbf{w}\\|_1 \\right\\}",
+      "source_id": "tibshirani_1996_lasso",
+      "citation_tag": "Tibshirani 1996"
+    },
+    {
+      "label": "软阈值算子与坐标下降更新 (Soft-Thresholding Coordinate Update)",
+      "latex": "S(z, \\gamma) = \\operatorname{sign}(z)\\max(|z| - \\gamma, 0), \\quad w_j \\leftarrow \\frac{S\\left(\\frac{1}{n}\\mathbf{x}_j^\\top \\mathbf{r}_{(-j)},\\; \\lambda\\right)}{\\frac{1}{n}\\|\\mathbf{x}_j\\|_2^2}",
+      "source_id": "esl_2009",
+      "citation_tag": "ESL §3.4.2 / Friedman et al."
+    }
+  ],
+  "derivation_steps": [
+    "对目标函数加入 (λ/2)‖w‖₂² 后求梯度置零，证明 Ridge 闭式解相当于将设计矩阵奇异值 d_j 收缩为 d_j² / (d_j² + nλ)，从而直接压低有效自由度 df(λ)（ESL §3.4.1）。",
+    "对非光滑项 λ|w_j| 写出次微分 ∂|w_j| ∈ [-1, 1]（当 w_j=0），由此导出单坐标极小化的软阈值算子 S(ρ_j, λ)（ESL §3.4.2）。",
+    "写出 Lasso 的一阶 KKT 最优性充要条件：非零坐标满足 (1/n)x_jᵀr = λ·sign(w_j)，零坐标满足 |(1/n)x_jᵀr| ≤ λ，并用程序定量检查最大 KKT 违背量。"
+  ],
+  "complexity": {
+    "train": "Ridge: O(nd² + d³) | CD Lasso: O(T · nd)（热启动路径极快）",
+    "inference": "O(d)（Lasso 稀疏后仅 O(nnz)）",
+    "memory": "O(nd + d)",
+    "note": "在特征高度相关且维度很大时，坐标下降配合残差增量维护 residual -= x_j * delta 可把每次单坐标更新从 O(nd) 降到 O(n)。"
+  },
+  "industrial_pitfalls": [
+    "误惩罚截距项 b：将截距一并纳入 L1/L2 惩罚会使模型预测值系统性偏向 0，必须先中心化目标或将截距从惩罚项中排除。",
+    "未标准化直接做正则化：若某特征单位从『米』改为『毫米』，其系数缩小 1000 倍，L1/L2 惩罚对其施加的约束强度将严重失衡。",
+    "交叉验证泄漏：K 折验证时必须把标准化与特征选择严格封装在每一折训练子集内部，严禁在全集做完标准化后再切分折。"
+  ],
+  "reading_checkpoints": [
+    "为什么截距项 b 不参与 L1 或 L2 正则化惩罚？（提示：先对 y 中心化得到 y_c = y - ȳ）",
+    "在共线性特征 s1_tc 与 s2_ldl 同时存在时，Ridge 与 Lasso 在系数分配上有何根本区别？",
+    "Lasso 最优解的一阶 KKT 次梯度条件是什么？如何用代码验证你的坐标下降已收敛到全局最优？"
+  ],
+  "implementation_tasks": [
+    "实现 `fit_ridge(X, y, lam)`：对中心化目标求解不惩罚截距的岭回归解析解。",
+    "实现 `soft_threshold(z, gamma)`：向量/标量通用的软阈值收缩算子。",
+    "实现 `fit_lasso_cd(X, y, lam, max_iter, tol)`：基于循环坐标下降与残差增量更新求解 Lasso。",
+    "实现 `kfold_cv_mse(X, y, fit_fn, k)`：无数据泄漏的 K 折交叉验证（每折内部独立标准化）。"
+  ],
+  "research_questions": [
+    "观察真实 Lasso 正则化路径图：在所有 10 项指标中，哪两个生理特征最先脱离零点进入模型？这与 Efron et al. (2004) Fig. 1 的发现是否一致？",
+    "当 λ 超过 λ_max = max_j |x_jᵀ y_c| / n 时，为什么所有 Lasso 系数精确坍缩为 0，而 Ridge 系数永远只是渐近趋近于 0？"
+  ],
+  "visualizer": {
+    "kind": "regularization_path",
+    "title": "Ridge vs. Lasso 真实正则化路径与 K 折偏差-方差曲线",
+    "description": "在 Efron (2004) 糖尿病真实队列上，实时运行你实现的 Ridge、坐标下降 Lasso 与 5 折交叉验证，绘制完整系数演化路径与泛化误差 U 形曲线。",
+    "controls": [
+      {
+        "key": "selected_lam",
+        "label": "检查惩罚系数 λ",
+        "type": "slider",
+        "min": 0.5,
+        "max": 35.0,
+        "step": 0.5,
+        "default": 5.0
+      }
+    ]
+  }
+}

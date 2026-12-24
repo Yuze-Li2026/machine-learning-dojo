@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "Unmodified real public datasets downloaded directly from official UCI ML Repository and scikit-learn BSD-3-Clause sources.",
+  "datasets": [
+    {
+      "id": "efron_diabetes",
+      "name": "Diabetes Clinical Progression (Efron et al., 2004)",
+      "domain": "Clinical Medicine / Chronic Disease Prognosis",
+      "source_citation": "Efron, B., Hastie, T., Johnstone, I., & Tibshirani, R. (2004). Least Angle Regression. The Annals of Statistics, 32(2), 407-451.",
+      "doi": "10.1214/009053604000000067",
+      "upstream_repo": "scikit-learn (BSD-3-Clause)",
+      "license": "BSD-3-Clause",
+      "instances": 442,
+      "features": 10,
+      "target_description": "Quantitative measure of disease progression one year after baseline",
+      "feature_names": [
+        "age",
+        "sex",
+        "bmi",
+        "bp",
+        "s1_tc",
+        "s2_ldl",
+        "s3_hdl",
+        "s4_tch",
+        "s5_ltg",
+        "s6_glu"
+      ],
+      "files": [
+        {
+          "filename": "diabetes_data_raw.csv.gz",
+          "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/datasets/data/diabetes_data_raw.csv.gz",
+          "bytes": 7073,
+          "sha256": "7fc0ded571454b1982210d3bb43f0aca44eae01a0b8654a3b24022bdb6b38009"
+        },
+        {
+          "filename": "diabetes_target.csv.gz",
+          "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/datasets/data/diabetes_target.csv.gz",
+          "bytes": 1050,
+          "sha256": "8e53f65eb811df43c206f3534bb3af0e5fed213bc37ed6ba36310157d6023803"
+        }
+      ]
+    },
+    {
+      "id": "uci_breast_cancer",
+      "name": "Breast Cancer Wisconsin (Diagnostic) — UCI ID 17",
+      "domain": "Oncology / Cytopathology Diagnostic Support",
+      "source_citation": "Wolberg, W. H., Street, W. N., & Mangasarian, O. L. (1995). Breast cancer diagnosis and prognosis via linear programming. Operations Research, 43(4), 570-577.",
+      "doi": "10.24432/C5DW2B",
+      "uci_id": 17,
+      "upstream_repo": "UCI ML Repository / scikit-learn",
+      "license": "CC BY 4.0 / BSD-3-Clause",
+      "instances": 569,
+      "features": 30,
+      "target_description": "Binary tumor diagnosis (0 = malignant, 1 = benign in raw file; mapped cleanly to 1 = malignant risk in clinical tasks)",
+      "files": [
+        {
+          "filename": "breast_cancer.csv",
+          "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/datasets/data/breast_cancer.csv",
+          "bytes": 119913,
+          "sha256": "fed3eb72d0575ef6192293f5093c6e801b1476b577d0386bf4455504522172ed"
+        }
+      ]
+    },
+    {
+      "id": "uci_wine",
+      "name": "Wine Cultivar Chemical Analysis — UCI ID 109",
+      "domain": "Food & Beverage Provenance Auditing",
+      "source_citation": "Aeberhard, S., & Forina, M. (1992). Wine [Dataset]. UCI Machine Learning Repository; Aeberhard, Coomans, & De Vel (1994), Pattern Recognition, 27(8), 1065-1077.",
+      "doi": "10.24432/C5PC7J",
+      "uci_id": 109,
+      "upstream_repo": "UCI ML Repository / scikit-learn",
+      "license": "CC BY 4.0 / BSD-3-Clause",
+      "instances": 178,
+      "features": 13,
+      "target_description": "Three Italian wine cultivars (classes 0, 1, 2) grown in the same region",
+      "files": [
+        {
+          "filename": "wine_data.csv",
+          "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/datasets/data/wine_data.csv",
+          "bytes": 11157,
+          "sha256": "10e8a802908b34f86e5da8ce962f3c806694bc98450a18f61851af59f324bede"
+        }
+      ]
+    },
+    {
+      "id": "uci_wine_quality_red",
+      "name": "Wine Quality (Red Vinho Verde) — UCI ID 186",
+      "domain": "Industrial Quality Control & Sensory Modeling",
+      "source_citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Modeling wine preferences by data mining from physicochemical properties. Decision Support Systems, 47(4), 547-553.",
+      "doi": "10.24432/C56S3T",
+      "paper_doi": "10.1016/j.dss.2009.05.016",
+      "uci_id": 186,
+      "upstream_repo": "UCI Machine Learning Repository",
+      "license": "CC BY 4.0",
+      "instances": 1599,
+      "features": 11,
+      "target_description": "Sensory quality score (median of >=3 wine expert evaluations, scale 0-10)",
+      "files": [
+        {
+          "filename": "winequality-red.csv",
+          "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-red.csv",
+          "bytes": 84199,
+          "sha256": "4a402cf041b025d4566d954c3b9ba8635a3a8a01e039005d97d6a710278cf05e"
+        }
+      ]
+    },
+    {
+      "id": "uci_digits",
+      "name": "Optical Recognition of Handwritten Digits — UCI ID 80",
+      "domain": "Postal OCR & Computer Vision Representation Learning",
+      "source_citation": "Alpaydin, E., & Kaynak, C. (1998). Optical Recognition of Handwritten Digits [Dataset]. UCI Machine Learning Repository (NIST bitmaps, Bogazici University).",
+      "uci_id": 80,
+      "upstream_repo": "UCI ML Repository / scikit-learn",
+      "license": "CC BY 4.0 / BSD-3-Clause",
+      "instances": 1797,
+      "features": 64,
+      "target_description": "Handwritten digit class (0 through 9) encoded as 8x8 integer pixel intensities (0..16)",
+      "files": [
+        {
+          "filename": "digits.csv.gz",
+          "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/sklearn/datasets/data/digits.csv.gz",
+          "bytes": 57523,
+          "sha256": "09f66e6debdee2cd2b5ae59e0d6abbb73fc2b0e0185d2e1957e9ebb51e23aa22"
+        }
+      ]
+    },
+    {
+      "id": "tiny_shakespeare",
+      "name": "Tiny Shakespeare Corpus (Public Domain Dramatic Works)",
+      "domain": "Natural Language Processing / Autoregressive Language Modeling",
+      "source_citation": "William Shakespeare (Public Domain dramatic works, ~1590-1613), curated as the canonical character-level language modeling benchmark by Andrej Karpathy (char-rnn / nanoGPT, MIT).",
+      "upstream_repo": "karpathy/char-rnn (Public Domain Text / MIT Repo)",
+      "license": "Public Domain (Text)",
+      "instances": 40000,
+      "features": 65,
+      "target_description": "Next-character prediction over 1,115,394 real English dramatic characters (vocabulary size 65)",
+      "files": [
+        {
+          "filename": "tinyshakespeare_input.txt",
+          "url": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+          "bytes": 1115394,
+          "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed"
+        }
+      ]
+    }
+  ]
+}

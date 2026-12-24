@@ -1,0 +1,126 @@
+{
+  "id": "generative-bayes",
+  "order": 4,
+  "stage": "阶段一 · 监督学习与统计基石",
+  "stage_en": "Stage I · Supervised Foundations & Statistical Learning",
+  "title": "概率生成模型：朴素贝叶斯与线性判别分析（LDA）",
+  "title_en": "Generative Classifiers: Gaussian Naive Bayes & Fisher's LDA",
+  "subtitle": "在意大利葡萄酒真实理化数据上对比『条件独立对角协方差』与『共享全协方差』生成建模，理解贝叶斯决策与生成/判别范式差异",
+  "difficulty": "Foundation",
+  "estimated_minutes": 50,
+  "prerequisites": [
+    "多元高斯分布密度与协方差矩阵",
+    "贝叶斯定理与对数概率数值稳定化 (log-sum-exp)",
+    "完成 Unit 03（逻辑回归判别式分类）"
+  ],
+  "dataset_id": "uci_wine",
+  "business_scenario": {
+    "title": "小样本高维理化指纹的生成式产地鉴别与后验概率校准",
+    "domain": "食品溯源 · 统计模式识别",
+    "problem": "UCI Wine 数据集仅包含 178 份来自意大利 3 个葡萄品种的 13 维化学成分测量值（部分类别仅 48 例）。在小样本且特征近似呈多元正态分布的科学检测场景下，对每个类别显式拟合生成分布 P(x | y=k) 并通过贝叶斯定理反推后验 P(y=k | x)，往往比直接梯度优化判别边界具有更高的样本效率。",
+    "decision_impact": "朴素贝叶斯假设特征在给定类别下相互独立（对角协方差矩阵），而 Fisher 线性判别分析（LDA）显式估计跨类别共享的全协方差矩阵 Σ。对比两者可直观量化『忽略特征相关性』对真实业务误判率与对数似然损失的代价。",
+    "evaluation_focus": "精确实现基于 log-sum-exp 的高斯朴素贝叶斯与正则化共享协方差 LDA，校验后验概率归一性、线性判别边界推导正确性，并在真实测试集上对比两者的准确率与负对数似然（NLL）。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "fisher_1936_lda",
+      "section": "Original Paper (The Use of Multiple Measurements in Taxonomic Problems)",
+      "focus": "溯源线性判别分析的统计学起源：寻找最大化类间方差与类内方差之比的线性投影方向。",
+      "essential": true
+    },
+    {
+      "source_id": "cs229_notes",
+      "section": "Part II, Sections 4–5 (Gaussian Discriminant Analysis & Naive Bayes)",
+      "focus": "理解为何当各高斯类别共享协方差 Σ 时，贝叶斯后验 P(y=1|x) 精确化简为 Sigmoid 线性函数，从而建立 GDA 与逻辑回归的理论桥梁。",
+      "essential": true
+    },
+    {
+      "source_id": "islp_2023",
+      "section": "Chapter 4.4 (Generative Models for Classification: LDA, QDA, Naive Bayes)",
+      "focus": "系统比较 LDA、QDA、Naive Bayes 与 Logistic Regression 在偏差-方差权衡与协方差结构假设上的适用边界。",
+      "essential": true
+    },
+    {
+      "source_id": "bishop_prml_2006",
+      "section": "Chapter 4.2 (Probabilistic Generative Models)",
+      "focus": "掌握多元高斯最大似然参数估计与对数后验几率推导。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "贝叶斯对数后验与 Log-Sum-Exp 归一化 (Bayes Posterior)",
+      "latex": "\\log P(y=k \\mid \\mathbf{x}) = \\log \\pi_k + \\log p(\\mathbf{x} \\mid y=k) - \\log \\sum_{c=1}^{K} \\exp\\big(\\log \\pi_c + \\log p(\\mathbf{x} \\mid y=c)\\big)",
+      "source_id": "bishop_prml_2006",
+      "citation_tag": "PRML §4.2.1"
+    },
+    {
+      "label": "高斯朴素贝叶斯对数似然 (Diagonal Gaussian Naive Bayes)",
+      "latex": "\\log p(\\mathbf{x} \\mid y=k) = -\\frac{1}{2}\\sum_{j=1}^{d}\\left[\\log(2\\pi\\sigma_{k,j}^2) + \\frac{(x_j - \\mu_{k,j})^2}{\\sigma_{k,j}^2}\\right]",
+      "source_id": "islp_2023",
+      "citation_tag": "ISLP §4.4.4"
+    },
+    {
+      "label": "LDA 共享协方差与线性判别函数 (Linear Discriminant Function)",
+      "latex": "\\boldsymbol{\\Sigma} = \\frac{1}{n-K}\\sum_{k=1}^{K}\\sum_{y_i=k}(\\mathbf{x}_i-\\boldsymbol{\\mu}_k)(\\mathbf{x}_i-\\boldsymbol{\\mu}_k)^\\top + \\epsilon\\mathbf{I}, \\quad \\delta_k(\\mathbf{x}) = \\mathbf{x}^\\top \\boldsymbol{\\Sigma}^{-1}\\boldsymbol{\\mu}_k - \\frac{1}{2}\\boldsymbol{\\mu}_k^\\top\\boldsymbol{\\Sigma}^{-1}\\boldsymbol{\\mu}_k + \\log \\pi_k",
+      "source_id": "esl_2009",
+      "citation_tag": "ESL §4.3 / CS229 §4"
+    }
+  ],
+  "derivation_steps": [
+    "从贝叶斯定理出发写出后验比值 P(y=k|x)/P(y=l|x)，展开多元高斯指数项中的二次型 (x - μ_k)ᵀ Σ⁻¹ (x - μ_k)。",
+    "观察当所有类别共享同一个协方差矩阵 Σ 时，二次项 xᵀ Σ⁻¹ x 与类别 k 无关从而精确抵消，留下关于 x 的严格线性判别函数 δ_k(x)（CS229 §4.1）。",
+    "将 Σ 约束为按类别独立的对角矩阵 diag(σ²_{k,1}, ..., σ²_{k,d})，导出高斯朴素贝叶斯的二次决策边界并解释其 O(Kd) 参数复杂度。"
+  ],
+  "complexity": {
+    "train": "NB: O(nd) | LDA: O(nd² + d³)",
+    "inference": "NB: O(Kd) | LDA: O(Kd)",
+    "memory": "NB: O(Kd) | LDA: O(d² + Kd)",
+    "note": "LDA 只需一次闭式矩阵求逆（无需迭代梯度下降）；当特征数 d > 样本数 n 时必须加岭收缩 εI 确保 Σ 可逆。"
+  },
+  "industrial_pitfalls": [
+    "概率下溢陷阱：直接连乘 d 个高斯概率密度在高维下必然下溢为 0.0，生产实现必须全程在对数空间累加并使用 log-sum-exp 归一化。",
+    "奇异协方差陷阱：当特征存在完全共线性或小样本高维 (n < d) 时，样本协方差矩阵 Σ 不可逆；必须引入对角收缩正则化 Σ_reg = (1-α)Σ + α·diag(mean_var)（即 Ledoit-Wolf / Shrinkage LDA 思想）。",
+    "概率过度自信：朴素贝叶斯在特征强相关时会重复计入同一信息源，导致输出概率极端接近 0 或 1（尽管排序仍可能不错，但 NLL/Brier 校准变差）。"
+  ],
+  "reading_checkpoints": [
+    "为什么当类条件分布满足共享协方差多元高斯时，GDA/LDA 的后验决策边界与逻辑回归同为超平面，但逻辑回归对分布假设更鲁棒？",
+    "在 UCI Wine 数据中，总酚 (total_phenols) 与黄酮类 (flavanoids) 高度正相关（r ≈ 0.86）。朴素贝叶斯的条件独立假设在这里会产生什么偏差？",
+    "如果取消『共享协方差』假设、允许每个类别估计独立满协方差 Σ_k（即 QDA），参数量会增加多少倍？在 n=178 的小样本上有什么风险？"
+  ],
+  "implementation_tasks": [
+    "实现 `log_softmax(scores)`：数值稳定的按行 log-sum-exp 对数归一化。",
+    "实现 `GaussianNaiveBayes.fit / predict_log_proba / predict_proba / predict`：带方差平滑 `var_smoothing`。",
+    "实现 `LinearDiscriminantAnalysis.fit / predict_log_proba / predict_proba / predict`：计算无偏合并共享协方差矩阵（带对角收缩 `reg`）及线性判别得分 δ_k(x)。"
+  ],
+  "research_questions": [
+    "拖动右侧可视化中的『协方差收缩系数 reg』：观察当 reg 从 0.001 增大到 0.90 时，LDA 的椭圆倾斜角度如何逐渐退化为各向同性球面，其测试集 NLL 与朴素贝叶斯呈现怎样的消长关系？",
+    "观察真实测试集的负对数似然 (NLL) 与准确率：为什么即使朴素贝叶斯准确率已很高，其 NLL（概率校准质量）却通常劣于显式建模特征协方差的 LDA？"
+  ],
+  "visualizer": {
+    "kind": "generative_bayes_viz",
+    "title": "高斯朴素贝叶斯 vs. LDA 真实生成边界、后验校准与共享协方差热力图",
+    "description": "在 UCI 葡萄酒 178 例真实化学成分样本上，直观对比你手写的对角高斯朴素贝叶斯与全协方差 LDA 的决策区域、类均值轮廓、真实相关结构与测试集 NLL。",
+    "controls": [
+      {
+        "key": "lda_reg",
+        "label": "LDA 协方差收缩 (reg)",
+        "type": "slider",
+        "min": 0.001,
+        "max": 0.8,
+        "step": 0.02,
+        "default": 0.02
+      },
+      {
+        "key": "model_view",
+        "label": "2D 边界展示模型",
+        "type": "select",
+        "options": [
+          { "label": "LDA (共享全协方差 · 线性边界)", "value": "lda" },
+          { "label": "Gaussian Naive Bayes (对角协方差 · 二次边界)", "value": "gnb" }
+        ],
+        "default": "lda"
+      }
+    ]
+  }
+}

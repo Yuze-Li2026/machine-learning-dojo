@@ -1,0 +1,121 @@
+{
+  "id": "decision-trees",
+  "order": 5,
+  "stage": "阶段二 · 非线性模型、核方法与集成学习",
+  "stage_en": "Stage II · Nonlinear Models, Kernels & Ensembles",
+  "title": "CART 决策树与不纯度递归分裂",
+  "title_en": "CART Decision Trees & Impurity Splitting",
+  "subtitle": "在意大利葡萄酒产区化学分析真实数据上，从零实现 Gini/信息增益最优切分与可解释规则树",
+  "difficulty": "Intermediate",
+  "estimated_minutes": 55,
+  "prerequisites": [
+    "信息论基础（香农熵与 Gini 不纯度）",
+    "递归数据结构与树遍历",
+    "过拟合与模型复杂度控制"
+  ],
+  "dataset_id": "uci_wine",
+  "business_scenario": {
+    "title": "高端葡萄酒原产地化学指纹溯源与合规审计",
+    "domain": "食品溯源 · 可解释质检",
+    "problem": "质检实验室对意大利同一产区 3 个不同葡萄品种的 178 批次葡萄酒测定了 13 项理化指标（酒精度、黄酮类、色度、脯氨酸等）。监管审计不仅要求高准确率，还必须能向质检员给出清晰、逐条可复核的『理化阈值判定规则』。",
+    "decision_impact": "与线性超平面不同，CART 决策树沿坐标轴递归划分特征空间，天然对特征单调缩放不敏感，且每一个内部节点都对应一条透明的理化检验门槛。",
+    "evaluation_focus": "精确实现 Gini 不纯度与信息增益搜索，递归建树并导出真实树结构，验证树深对训练集/测试集泛化差距的影响。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "breiman_1984_cart",
+      "section": "Chapters 2 & 4 (Binary Recursive Partitioning & Gini Diversity Index)",
+      "focus": "理解 CART 算法如何通过贪心二分递归最小化子节点加权不纯度。",
+      "essential": true
+    },
+    {
+      "source_id": "islp_2023",
+      "section": "Chapter 8.1 (The Basics of Decision Trees)",
+      "focus": "直观理解轴平行矩形区域划分、Gini 指数与交叉熵在叶子纯度上的异同。",
+      "essential": true
+    },
+    {
+      "source_id": "esl_2009",
+      "section": "Chapter 9.2 (Tree-Based Methods: Splitting Criteria & Pruning)",
+      "focus": "深入理解贪心局部最优分裂的局限性与高方差成因（为 Unit 06 集成学习埋下伏笔）。",
+      "essential": true
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "Gini 不纯度 (Gini Impurity)",
+      "latex": "G(t) = 1 - \\sum_{k=1}^{K} p_{t,k}^2",
+      "source_id": "breiman_1984_cart",
+      "citation_tag": "Breiman et al. 1984 / ESL §9.2.3"
+    },
+    {
+      "label": "香农熵 (Shannon Entropy)",
+      "latex": "H(t) = -\\sum_{k=1}^{K} p_{t,k} \\log_2 p_{t,k}",
+      "source_id": "esl_2009",
+      "citation_tag": "ESL §9.2.3"
+    },
+    {
+      "label": "加权不纯度下降 / 信息增益 (Impurity Decrease)",
+      "latex": "\\Delta I(t, j, s) = I(t) - \\frac{n_L}{n_t} I(t_L) - \\frac{n_R}{n_t} I(t_R)",
+      "source_id": "islp_2023",
+      "citation_tag": "ISLP §8.1.2"
+    }
+  ],
+  "derivation_steps": [
+    "从随机两次独立抽样不同类的概率导出 Gini 不纯度 G(t) = 1 - Σ p_k²，并对比香农熵 H(t) = -Σ p_k log₂ p_k 在 [0,1] 上的严格凹性（Breiman et al. 1984）。",
+    "证明由 Jensen 不等式可知，任何有效分裂的加权子节点不纯度严格不高于父节点（ΔI ≥ 0），且仅在子节点类别分布与父节点完全相同时取等号。",
+    "分析轴平行二分划分在表示斜向线性边界（如 x₁ + x₂ > 0）时的阶梯逼近缺陷，以及树深增长引发的叶节点样本稀疏与高方差问题（ESL §9.2）。"
+  ],
+  "complexity": {
+    "train": "O(d · n log n · depth)（排序扫描实现）",
+    "inference": "O(depth) / 样本（极快！）",
+    "memory": "O(2^{depth}) 最坏节点数",
+    "note": "单棵 CART 树推理只需做 depth 次标量比较，非常适合低延迟规则引擎与边缘端部署。"
+  },
+  "industrial_pitfalls": [
+    "高基数离散特征偏好：朴素信息增益天然偏爱取值极多的特征（如用户 ID），生产中需配合基数约束、Target Encoding 或最小叶样本数 `min_samples_leaf`。",
+    "缺乏剪枝导致彻底记忆噪声：不限制 `max_depth` 与 `min_samples_split` 会让每个噪声点独自成为一个纯叶节点，泛化断崖下跌。",
+    "外推能力为零：决策树在训练集特征极值之外永远输出常量边界值，切勿直接用于带明显单调趋势的时间序列外推。"
+  ],
+  "reading_checkpoints": [
+    "为什么 CART 在连续特征上只考察相邻排序样本的中点阈值，而无需搜索无穷多个实数切分点？",
+    "为什么单棵未剪枝的深度决策树在训练集上几乎总能达到 100% 准确率，但对样本微小扰动极度敏感？",
+    "为什么决策树不需要像线性回归或 SVM 那样先做 Z-score 特征标准化？"
+  ],
+  "implementation_tasks": [
+    "实现 `gini_impurity(y)` 与 `entropy_impurity(y)`：精确计算任意类别分布的不纯度。",
+    "实现 `find_best_split(X, y, criterion)`：遍历特征与候选阈值，返回最大加权不纯度下降对应的 `(feature_idx, threshold, gain)`。",
+    "实现 `DecisionTreeClassifier.fit / predict`：支持 `max_depth`、`min_samples_split` 与 `criterion`（`'gini'` / `'entropy'`）。",
+    "保留清晰可读的节点属性（`feature`, `threshold`, `left`, `right`, `value`, `impurity`, `n_samples`, `class_counts`）以便实时导出真实树图。"
+  ],
+  "research_questions": [
+    "在右侧可视化中拖动 `max_depth`（1 → 6），观察 UCI Wine 真实决策树结构如何生长，以及哪几项化学特征（例如 `proline`、`flavanoids`、`color_intensity`）始终占据树根附近的高信息增益位置？",
+    "在相同的 `max_depth` 下，将分裂准则从 `gini` 切换为 `entropy`，树结构是否完全一致？为何两者在绝大多数节点上高度一致？"
+  ],
+  "visualizer": {
+    "kind": "decision_tree_structure",
+    "title": "真实 CART 递归决策树结构与轴平行决策区域",
+    "description": "直接渲染你手写 `DecisionTreeClassifier` 在 UCI Wine 178 份真实样本上生成的完整树拓扑（含每个节点的精确切分阈值、Gini 下降与样本分布）以及二维特征划分边界。",
+    "controls": [
+      {
+        "key": "max_depth",
+        "label": "最大树深 (max_depth)",
+        "type": "slider",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "key": "criterion",
+        "label": "不纯度准则",
+        "type": "select",
+        "options": [
+          { "label": "Gini Impurity", "value": "gini" },
+          { "label": "Shannon Entropy", "value": "entropy" }
+        ],
+        "default": "gini"
+      }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "neural-backprop",
+  "order": 9,
+  "stage": "阶段四 · 深度学习核心与现代优化",
+  "stage_en": "Stage IV · Deep Learning Core & Modern Optimization",
+  "title": "反向传播、自动微分引擎与多层感知机（MLP）",
+  "title_en": "Autograd Engine, Backpropagation & Multi-Layer Perceptron",
+  "subtitle": "致敬 Rumelhart-Hinton-Williams (1986) 与 Karpathy micrograd：手写计算图自动微分与两层神经网络识别手写数字",
+  "difficulty": "Advanced",
+  "estimated_minutes": 75,
+  "prerequisites": [
+    "多元链式法则与雅可比矩阵",
+    "有向无环图 (DAG) 拓扑排序",
+    "完成 Unit 03（Softmax / 交叉熵与梯度下降）"
+  ],
+  "dataset_id": "uci_digits",
+  "business_scenario": {
+    "title": "端到端邮政手写数字自动识别（OCR）与特征表示学习",
+    "domain": "深度学习 · 光学字符识别",
+    "problem": "线性分类器难以捕捉 8×8 手写数字图像中笔画的组合平移与非线性拓扑结构。通过引入隐藏层非线性激活（ReLU）与反向传播算法，神经网络无需人工设计特征，即可自动学出有物理意义的笔画感受野滤波器。",
+    "decision_impact": "反向传播（Reverse-Mode Automatic Differentiation）是整个现代深度学习（从 MLP、ResNet 到大语言模型）的底层引擎。只有亲手实现一次标量计算图自动微分和矩阵级解析反向传播，才能真正告别『黑盒调包』。",
+    "evaluation_focus": "同时实现 micrograd 风格的标量反向自动微分节点 `Value` 与矩阵向量化两层 MLP，通过中心差分梯度检查，在 UCI 1,797 例真实手写数字上实现 ≥92% 十分类测试准确率。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "rumelhart_1986_backprop",
+      "section": "Full 4-Page Landmark Paper (Nature 323, pp. 533–536)",
+      "focus": "研读反向传播经典原文，理解隐藏层如何通过误差反向链式传播自动发现内部特征表示。",
+      "essential": true
+    },
+    {
+      "source_id": "karpathy_micrograd",
+      "section": "micrograd/engine.py (Value class & topological backward())",
+      "focus": "理解不到 100 行代码如何通过记录前向 DAG 拓扑序，优雅实现通用反向模式自动微分。",
+      "essential": true
+    },
+    {
+      "source_id": "goodfellow_dl_2016",
+      "section": "Chapter 6.5 (Back-Propagation and Other Differentiation Algorithms)",
+      "focus": "严谨掌握计算图、局部梯度与上游梯度乘积、以及多分支扇出时的梯度累加规则。",
+      "essential": true
+    },
+    {
+      "source_id": "d2l_ai",
+      "section": "Chapter 5.1–5.3 (Multilayer Perceptrons & Forward/Backward Propagation)",
+      "focus": "结合可运行代码掌握 Softmax 数值稳定化、ReLU 激活与 He 初始化。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "两层 ReLU 神经网络前向传播 (2-Layer MLP Forward)",
+      "latex": "\\mathbf{z}^{(1)} = \\mathbf{X}\\mathbf{W}_1 + \\mathbf{b}_1, \\quad \\mathbf{h} = \\max(0, \\mathbf{z}^{(1)}), \\quad \\mathbf{z}^{(2)} = \\mathbf{h}\\mathbf{W}_2 + \\mathbf{b}_2",
+      "source_id": "d2l_ai",
+      "citation_tag": "d2l.ai §5.1"
+    },
+    {
+      "label": "多类 Softmax 与交叉熵损失 (Softmax Cross-Entropy)",
+      "latex": "\\hat{p}_{i,c} = \\frac{e^{z_{i,c} - m_i}}{\\sum_{k=1}^{K} e^{z_{i,k} - m_i}}, \\quad \\mathcal{L} = -\\frac{1}{n}\\sum_{i=1}^{n} \\log \\hat{p}_{i, y_i}",
+      "source_id": "goodfellow_dl_2016",
+      "citation_tag": "Goodfellow DL §6.2.2"
+    },
+    {
+      "label": "反向传播链式法则 (Reverse-Mode Backpropagation)",
+      "latex": "\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{z}^{(2)}} = \\frac{1}{n}(\\hat{\\mathbf{P}} - \\mathbf{Y}), \\quad \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{z}^{(1)}} = \\left(\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{z}^{(2)}}\\mathbf{W}_2^\\top\\right) \\odot \\mathbb{I}(\\mathbf{z}^{(1)} > 0)",
+      "source_id": "rumelhart_1986_backprop",
+      "citation_tag": "Rumelhart et al. 1986 / DL §6.5"
+    }
+  ],
+  "derivation_steps": [
+    "在标量有向无环图 (DAG) 上应用多元链式法则 ∂L/∂u = Σ_{v ∈ children(u)} (∂L/∂v)(∂v/∂u)，证明必须按反向拓扑序遍历并以 += 累加多扇出梯度（Karpathy micrograd / Goodfellow §6.5）。",
+    "推导 Softmax + 交叉熵关于 logits 的合并梯度 (P̂ - Y)/n，并利用逐行减最大值 trick 消除 exp 溢出。",
+    "通过矩阵维数匹配推导 dW₂ = hᵀ dlogits、dh = dlogits W₂ᵀ、dz₁ = dh ⊙ I(z₁ > 0)、dW₁ = Xᵀ dz₁，并用中心差分数值校验至 < 1e-5。"
+  ],
+  "complexity": {
+    "train": "O(epochs · n · (d_in·H + H·C))",
+    "inference": "O(d_in·H + H·C) / 样本",
+    "memory": "训练需缓存前向激活 (X, z₁, h) 以供反向传播复用",
+    "note": "反向模式自动微分（Reverse-Mode AD）计算标量损失对百万参数的全部偏导仅需与一次前向同量级的计算量（而非前向模式的 P 倍）。"
+  },
+  "industrial_pitfalls": [
+    "梯度清零遗漏与扇出覆盖错误：训练每轮更新前忘记清零旧梯度会错误累加跨步梯度；反之计算图内部扇出节点用 `=` 覆盖则会丢失分支梯度。",
+    "全零对称初始化与方差爆炸：权重初始化过大或过小会在深层引发激活爆炸或梯度消失；ReLU 网络标配 He 初始化 N(0, 2/d_in)。",
+    "无数值梯度检查直接调参：手写自定义反向传播算子（如自定义 CUDA/Triton Kernel）的工业铁律是先通过双精度 `gradcheck` (< 1e-6) 再启动训练。"
+  ],
+  "reading_checkpoints": [
+    "在反向自动微分中，当同一个节点 `x` 同时作为多个下游运算的输入（DAG 扇出）时，为什么必须用 `+=` 累加梯度而不是 `=` 覆盖？",
+    "为什么把网络所有权重初始化为全 0 会导致隐藏层神经元完全对称、永远无法学出不同特征？He 初始化（std = √(2/d_in)）如何维持 ReLU 网络的方差稳定？",
+    "Softmax + 交叉熵关于 logits 的梯度为何能化简为极其优雅的 (P̂ - Y)/n？"
+  ],
+  "implementation_tasks": [
+    "实现 `Value` 标量自动微分引擎：支持 `+`, `*`, `relu()`, 与基于拓扑排序的 `backward()`（严格使用 `+=` 累加梯度）。",
+    "实现 `softmax_cross_entropy_and_grad(logits, y)`：减去每行最大值确保数值稳定，返回标量损失与 `dlogits`。",
+    "实现 `MLPClassifier`：完成两层网络前向传播、全解析反向传播（含 L2 权重衰减）及小批量 SGD 训练，并记录每轮层梯度范数。"
+  ],
+  "research_questions": [
+    "检查右侧『真实 Autograd 计算图 DAG』：追踪当某个 `ReLU` 输入 ≤ 0 时，反向流经该分支的梯度如何瞬间被截断为 0（Dead ReLU 现象）。",
+    "观察右侧神经网络第一层权重 `W1` 可视化成的 12 张 8×8 像素热力图：每个隐藏神经元自发学出了哪些笔画或环形局部特征？调节隐藏层宽度 `hidden_dim` 观察准确率与表征的变化。"
+  ],
+  "visualizer": {
+    "kind": "neural_backprop_dag",
+    "title": "实时 Autograd 计算图（前向值/反向梯度）、层梯度范数与学得的 8×8 隐藏感受野",
+    "description": "实时展示你手写的 `Value.backward()` 在真实神经元计算图上的逐节点梯度流，以及 `MLPClassifier` 在 UCI 1,797 例真实手写数字上学出的 8×8 隐藏层权重滤波器与预测置信度。",
+    "controls": [
+      {
+        "key": "hidden_dim",
+        "label": "隐藏层神经元数 (H)",
+        "type": "slider",
+        "min": 16,
+        "max": 64,
+        "step": 8,
+        "default": 32
+      },
+      {
+        "key": "lr",
+        "label": "学习率 (η)",
+        "type": "slider",
+        "min": 0.05,
+        "max": 0.5,
+        "step": 0.05,
+        "default": 0.2
+      }
+    ]
+  }
+}

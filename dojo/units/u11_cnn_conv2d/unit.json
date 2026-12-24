@@ -1,0 +1,120 @@
+{
+  "id": "cnn-conv2d",
+  "order": 11,
+  "stage": "阶段四 · 深度学习核心与现代优化",
+  "stage_en": "Stage IV · Deep Learning Core & Modern Optimization",
+  "title": "卷积神经网络（CNN）：二维卷积、最大池化与解析反向传播",
+  "title_en": "2D Convolution, MaxPooling & Analytical CNN Backpropagation",
+  "subtitle": "致敬 LeCun et al. (1998) LeNet-5：纯 NumPy 实现二维卷积与池化的前向/反向传播，用不到 700 个参数识别真实 NIST 手写数字",
+  "difficulty": "Advanced",
+  "estimated_minutes": 75,
+  "prerequisites": [
+    "完成 Unit 09（MLP 反向传播与数值梯度校验）",
+    "张量四维布局 (N, C, H, W) 与空间平移等变性概念",
+    "二维互相关与局部感受野权值共享原理"
+  ],
+  "dataset_id": "uci_digits",
+  "business_scenario": {
+    "title": "边缘端低参数量手写支票/邮政编码视觉识别引擎",
+    "domain": "计算机视觉 · 空间归纳偏置与轻量化 OCR",
+    "problem": "全连接 MLP 将 8×8 图像暴力拉平为 64 维向量，彻底丢弃了像素的二维邻域拓扑关系，且参数量随分辨率平方暴增。借鉴 LeCun et al. (1998) 商业化银行支票识别系统 LeNet-5 的核心思想，通过 3×3 局部卷积核与跨空间权值共享、2×2 最大池化，大幅压缩参数量并获得空间平移不变性。",
+    "decision_impact": "亲手推导并写通 Conv2D 的输入梯度 ∂L/∂X、卷积核梯度 ∂L/∂W 以及 MaxPool2D 的 argmax 稀疏路由反传，是真正吃透现代视觉骨干（ResNet / ViT Patch Stem）的必经之路。",
+    "evaluation_focus": "使 `conv2d_backward` 与 `maxpool2d_backward` 均以 `< 1e-6` 误差通过中心差分梯度检查，并端到端训练 `MiniLeNet` 在 1,797 例真实 NIST 手写数字上以极小参数量取得 ≥92% 测试准确率。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "lecun_1998_lenet",
+      "section": "Sections II–III (Convolutional Networks: Local Receptive Fields, Shared Weights & Subsampling)",
+      "focus": "研读 LeNet-5 原论文，理解局部感受野、权值共享与空间下采样三大视觉归纳偏置。",
+      "essential": true
+    },
+    {
+      "source_id": "goodfellow_dl_2016",
+      "section": "Chapter 9.1–9.3 (The Convolution Operation, Motivation & Pooling)",
+      "focus": "严谨掌握稀疏交互、参数共享与平移等变性，区分数学卷积与深度学习中实际使用的二维互相关。",
+      "essential": true
+    },
+    {
+      "source_id": "d2l_ai",
+      "section": "Chapter 7.2–7.6 (Convolutions for Images, Multi-Channel Conv & LeNet)",
+      "focus": "掌握 (N, C_in, H, W) 到 (N, C_out, H_out, W_out) 的多通道累加规则与池化层维度计算。",
+      "essential": true
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "多通道二维卷积前向传播 (2D Cross-Correlation)",
+      "latex": "Y_{n, o, i, j} = b_o + \\sum_{c=0}^{C_{\\text{in}}-1}\\sum_{u=0}^{k_H-1}\\sum_{v=0}^{k_W-1} X_{n, c, i+u, j+v}\\, W_{o, c, u, v}",
+      "source_id": "goodfellow_dl_2016",
+      "citation_tag": "Goodfellow DL §9.1 / d2l.ai §7.4"
+    },
+    {
+      "label": "卷积核权重梯度与输入梯度反传 (Conv2D Backprop)",
+      "latex": "\\frac{\\partial \\mathcal{L}}{\\partial W_{o,c,u,v}} = \\sum_{n,i,j} \\frac{\\partial \\mathcal{L}}{\\partial Y_{n,o,i,j}} X_{n,c,i+u,j+v}, \\quad \\frac{\\partial \\mathcal{L}}{\\partial X_{n,c,i+u,j+v}} \\mathrel{+}= \\frac{\\partial \\mathcal{L}}{\\partial Y_{n,o,i,j}} W_{o,c,u,v}",
+      "source_id": "lecun_1998_lenet",
+      "citation_tag": "LeCun et al. 1998 / DL §9.5"
+    },
+    {
+      "label": "2×2 最大池化与 Argmax 稀疏梯度路由 (MaxPool2D)",
+      "latex": "P_{n,c,p,q} = \\max_{(u,v)\\in \\Omega_{p,q}} X_{n,c,u,v}, \\quad \\frac{\\partial \\mathcal{L}}{\\partial X_{n,c,u,v}} = \\begin{cases} \\frac{\\partial \\mathcal{L}}{\\partial P_{n,c,p,q}}, & (u,v) = \\arg\\max_{\\Omega_{p,q}} X \\\\ 0, & \\text{otherwise} \\end{cases}",
+      "source_id": "goodfellow_dl_2016",
+      "citation_tag": "Goodfellow DL §9.3"
+    }
+  ],
+  "derivation_steps": [
+    "写出单个输出像素 Y[n, o, i, j] 对核权重 W[o, c, u, v] 的偏导，发现权值共享使得所有空间位置 (i, j) 的上游梯度必须累加到同一个核权重上。",
+    "用全微分写出 ∂L/∂X：每个上游误差项 dout[n, o, i, j] 会乘以 W[o, c, u, v] 并累加回其对应的感受野窗口 X[n, c, i:i+H_out, j:j+W_out]（等价于旋转 180° 的 Full Convolution）。",
+    "在 MaxPool2D 反向传播中，仅前向取得最大值的坐标获得 100% 上游梯度，其余非最大值像素梯度严格为 0（形成稀疏梯度开关）。"
+  ],
+  "complexity": {
+    "train": "O(N · C_out · C_in · H_out · W_out · k_H · k_W)",
+    "inference": "同上，但参数量仅 O(C_out · C_in · k_H · k_W)，与图像高宽无关",
+    "memory": "需缓存前向特征图 (N, C_out, H_out, W_out) 与 MaxPool argmax 掩码用于反传",
+    "note": "工业框架（cuDNN / PyTorch）通过 im2col + GEMM 或 Winograd/FFT 变换将卷积映射为高度优化的矩阵乘法。"
+  },
+  "industrial_pitfalls": [
+    "忽略感受野边界衰减：不加 padding 的 valid 卷积会持续缩小空间尺寸并削弱边缘像素权重；深层网络通常采用 same padding (p = ⌊k/2⌋)。",
+    "纯 Python 四重循环性能灾难：在样本维度 N 与空间维度 (H_out, W_out) 上做 Python 循环会导致训练慢上百倍；正确做法是仅遍历极小的核尺寸 (k_H, k_W)（仅 9 步），对 (N, C, H_out, W_out) 全程做 NumPy 向量化切片与 einsum。",
+    "池化反传覆盖而非累加：若使用重叠池化 (stride < pool_size)，反向梯度必须用 `+=` 累加而不是 `=` 覆盖。"
+  ],
+  "reading_checkpoints": [
+    "对于 8×8 单通道输入经过 6 个 3×3 无填充卷积核与 2×2 步长 2 最大池化，最终展平特征向量的维度是多少？（验证：8→6→3，6×3×3=54）",
+    "为什么卷积层实现了『平移等变性』(Equivariance)，而 MaxPool2D 进一步引入了局部『平移不变性』(Invariance)？",
+    "相比 Unit 09 的 32 隐藏单元 MLP（2,410 个参数），为什么本单元仅用约 610 个参数的 MiniLeNet 就能达到相当甚至更高的测试精度？"
+  ],
+  "implementation_tasks": [
+    "实现向量化 `conv2d_forward(X, W, b)`：输入 `(N, C_in, H, W)`，输出 `(N, C_out, H-kH+1, W-kW+1)`。",
+    "实现解析反向传播 `conv2d_backward(dout, X, W)`：精确返回 `(dX, dW, db)` 并通过数值梯度校验。",
+    "实现 `maxpool2d_forward(X, pool_size=2)` 与 `maxpool2d_backward(dout, cache)`。",
+    "组装 `MiniLeNet` 完成端到端 Conv2D → ReLU → MaxPool2D → Linear 前向与反向训练。"
+  ],
+  "research_questions": [
+    "在右侧切换不同真实手写数字样本（0–9），逐通道观察 6 个 3×3 学得卷积核及其对应的 6×6 特征图：不同的卷积核是否自发分化出了水平笔画、垂直笔画与斜向边缘检测器？",
+    "对比调节 `n_filters`（4 → 8）时参数量与测试集准确率的边际收益：为什么卷积的空间归纳偏置能带来 3–4 倍的参数效率优势？"
+  ],
+  "visualizer": {
+    "kind": "cnn_feature_maps",
+    "title": "真实 3×3 学得卷积核、逐层 6×6 特征图、3×3 池化图与 Softmax 置信度",
+    "description": "在真实 UCI/NIST 8×8 手写数字图像上，端到端透视你手写 MiniLeNet 的卷积核权重、ReLU 后特征响应图、MaxPool 下采样激活以及每轮训练收敛曲线。",
+    "controls": [
+      {
+        "key": "n_filters",
+        "label": "卷积核通道数 (C_out)",
+        "type": "slider",
+        "min": 4,
+        "max": 8,
+        "step": 2,
+        "default": 6
+      },
+      {
+        "key": "inspect_digit",
+        "label": "透视手写数字样本",
+        "type": "slider",
+        "min": 0,
+        "max": 9,
+        "step": 1,
+        "default": 3
+      }
+    ]
+  }
+}

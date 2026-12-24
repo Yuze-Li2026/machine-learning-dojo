@@ -1,0 +1,125 @@
+{
+  "id": "pca-kmeans",
+  "order": 8,
+  "stage": "阶段三 · 无监督结构发现与表示学习",
+  "stage_en": "Stage III · Unsupervised Structure Discovery",
+  "title": "主成分分析（PCA 奇异值分解）与 K-Means++ 聚类",
+  "title_en": "PCA Spectral Decomposition & K-Means++ Clustering",
+  "subtitle": "在 NIST 真实手写数字图像库上实现无监督降维重构、特征数字提取与质心迭代聚类",
+  "difficulty": "Intermediate",
+  "estimated_minutes": 60,
+  "prerequisites": [
+    "线性代数（正交矩阵、协方差矩阵、特征值分解与 SVD）",
+    "欧氏距离与坐标交替优化（Alternating Minimization）",
+    "信息压缩与重构误差概念"
+  ],
+  "dataset_id": "uci_digits",
+  "business_scenario": {
+    "title": "无标注邮政手写数字扫描档案的自动压缩与聚类归档",
+    "domain": "计算机视觉 · 无监督表示与压缩",
+    "problem": "邮局分拣系统每天扫描大量无人工标注的 8×8 手写数字点阵图像（64 维像素空间，源自 NIST / UCI ID 80，1,797 例真实手写样本）。我们需要在没有任何类别标签的前提下，自动发现像素空间中方差最大的正交主方向（用于有损压缩和去噪），并将相似笔迹聚成若干原型簇。",
+    "decision_impact": "PCA 将 64 维像素压缩至前 k 个正交基（『特征数字 Eigen-Digits』），同时保证最小均方重构误差；K-Means++ 则通过距离平方加权初始化克服随机初值陷入劣质局部极小的问题。",
+    "evaluation_focus": "验证主成分矩阵正交性 VᵀV = I、解释方差比单调递减且总和为 1、重构误差精确等于剩余特征值之和，以及 Lloyd 迭代的惯量 (Inertia) 单调不增。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "pearson_1901_pca",
+      "section": "Original Formulation (Lines and Planes of Closest Fit)",
+      "focus": "从几何投影正交距离最小化视角理解主成分分析的百年起源。",
+      "essential": true
+    },
+    {
+      "source_id": "mml_2020",
+      "section": "Chapter 10.2–10.5 (Maximum Variance Perspective, Projection Perspective & PCA via SVD)",
+      "focus": "严谨证明『最大化投影方差』与『最小化重构误差』完全等价，且均可直接通过中心化矩阵的 SVD 数值稳健求解。",
+      "essential": true
+    },
+    {
+      "source_id": "lloyd_1982_kmeans",
+      "section": "Sections II–III (Voronoi Partitioning & Centroid Condition)",
+      "focus": "理解分配步（Voronoi 划分）与更新步（质心均值）如何构成坐标下降并保证目标函数单调递减。",
+      "essential": true
+    },
+    {
+      "source_id": "cs229_notes",
+      "section": "Part IV, Sections 11 & 13 (k-Means Clustering & Principal Components Analysis)",
+      "focus": "掌握 K-Means 收敛性证明与高维数据降维的工程实践。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "中心化 SVD 与主成分方差 (PCA via SVD)",
+      "latex": "\\mathbf{X}_c = \\mathbf{X} - \\mathbf{1}\\boldsymbol{\\mu}^\\top = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^\\top, \\quad \\lambda_j = \\frac{\\sigma_j^2}{n - 1}, \\quad \\mathbf{Z} = \\mathbf{X}_c \\mathbf{V}_k",
+      "source_id": "mml_2020",
+      "citation_tag": "MML §10.5"
+    },
+    {
+      "label": "低秩重构误差恒等式 (Eckart-Young Reconstruction Error)",
+      "latex": "\\hat{\\mathbf{X}} = \\mathbf{Z}\\mathbf{V}_k^\\top + \\mathbf{1}\\boldsymbol{\\mu}^\\top, \\quad \\frac{1}{n-1}\\|\\mathbf{X} - \\hat{\\mathbf{X}}\\|_F^2 = \\sum_{j=k+1}^{d} \\lambda_j",
+      "source_id": "mml_2020",
+      "citation_tag": "MML §10.3"
+    },
+    {
+      "label": "K-Means 簇内平方和目标 (Lloyd Inertia Objective)",
+      "latex": "\\mathcal{J}(\\mathbf{c}, \\boldsymbol{\\mu}) = \\sum_{i=1}^{n} \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{c_i}\\|_2^2",
+      "source_id": "lloyd_1982_kmeans",
+      "citation_tag": "Lloyd 1982 / CS229 §11"
+    }
+  ],
+  "derivation_steps": [
+    "用拉格朗日乘子法最大化投影方差 vᵀ S v s.t. vᵀv = 1，导出协方差矩阵特征值方程 S v = λ v（MML §10.2）。",
+    "利用中心化矩阵的奇异值分解 X_c = U Σ Vᵀ，证明 S = (1/(n-1)) V Σ² Vᵀ，并由 Eckart-Young 定理证明前 k 个右奇异向量同时达成最小 Frobenius 重构误差（MML §10.3 & 10.5）。",
+    "证明 Lloyd 算法的分配步（固定质心最小化最近距离）与更新步（固定簇划分取均值极小化平方和）均保证惯量 J 单调不增（CS229 §11）。"
+  ],
+  "complexity": {
+    "train": "PCA (SVD): O(min(nd², n²d)) | K-Means: O(T · nKd)",
+    "inference": "PCA 投影: O(kd) | K-Means 归簇: O(Kd)",
+    "memory": "PCA: O(kd) | K-Means: O(Kd)",
+    "note": "对百万级样本做降维时，工业库采用 Randomized SVD（Halko et al.）在 O(ndk) 内高精度提取前 k 个主成分。"
+  },
+  "industrial_pitfalls": [
+    "忘记居中 (Centering) 直接对原始 X 做 SVD：未减均值时第一奇异向量会被数据整体重心方向主导，不再代表最大方差方向。",
+    "K-Means 随机初始化陷阱与空簇崩溃：随机初值容易把两个质心落在同一高密度区导致劣质局部极小或出现空簇；必须采用 K-Means++ 距离平方加权播种并处理空簇重采样。",
+    "忽略球形同方差假设：标准 K-Means 使用欧氏距离，本质假设各簇近似等半径超球体；面对非凸月牙形或悬殊尺度簇群需考虑 GMM / 谱聚类 / HDBSCAN。"
+  ],
+  "reading_checkpoints": [
+    "为什么用 `np.linalg.svd` 对中心化矩阵 X_c 做奇异值分解，比先显式构造协方差矩阵 X_cᵀ X_c 再做特征值分解数值精度更高？",
+    "PCA 是无监督算法：它只看特征方差而不看标签 y。在什么场景下，方差最大的方向未必是分类判别力最强的方向？",
+    "为什么 K-Means 每次迭代都保证目标函数 J 单调不增且必在有限步内停止，但依然可能收敛到局部最优而非全局最优？"
+  ],
+  "implementation_tasks": [
+    "实现 `PCA(n_components)`：`fit` 居中并调用 SVD 保存 `mean_`, `components_` (k×d), `explained_variance_ratio_`；实现 `transform` 与 `inverse_transform`。",
+    "实现 `KMeans(n_clusters, max_iter, seed)`：采用 K-Means++ 距离平方加权概率初始化质心。",
+    "实现 Lloyd 交替优化主循环：记录每一步迭代后的 `inertia_history_` 与 `centroid_history_`，当质心位移小于 `tol` 时停止。"
+  ],
+  "research_questions": [
+    "调节右侧可视化中的保留主成分数 `k`（2 → 32），观察前 8 个真实『特征数字 Eigen-Digits』的空间结构以及手写数字重构清晰度的拐点：用 64 维中多少个主成分即可保留 90% 以上的图像方差？",
+    "在二维 PCA 投影空间观察 K-Means++ 质心迭代轨迹：哪些手写数字天然聚成清晰孤岛（如 0、1），哪些数字因笔迹重叠（如 3、8、9）更容易发生跨簇混淆？"
+  ],
+  "visualizer": {
+    "kind": "pca_kmeans_digits",
+    "title": "真实 8×8 特征数字（Eigen-Digits）、方差碎石图与 K-Means 质心轨迹",
+    "description": "在 UCI/NIST 1,797 张真实手写数字图像上，展示你手写 PCA 提取的主成分图像基、低秩压缩重构对比，以及 K-Means++ 质心在真实投影空间中的逐轮收敛轨迹。",
+    "controls": [
+      {
+        "key": "n_components",
+        "label": "PCA 保留维度 (k)",
+        "type": "slider",
+        "min": 2,
+        "max": 32,
+        "step": 2,
+        "default": 12
+      },
+      {
+        "key": "n_clusters",
+        "label": "K-Means 簇数 (K)",
+        "type": "slider",
+        "min": 3,
+        "max": 10,
+        "step": 1,
+        "default": 8
+      }
+    ]
+  }
+}

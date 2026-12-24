@@ -1,0 +1,125 @@
+{
+  "id": "gmm-em",
+  "order": 13,
+  "stage": "阶段六 · 潜变量推断、可信 ML 与语言模型闭环",
+  "stage_en": "Stage VI · Latent Variables, Trustworthy ML & Autoregressive LM",
+  "title": "高斯混合模型（GMM）与期望最大化算法（EM）",
+  "title_en": "Gaussian Mixture Models & Expectation-Maximization (EM)",
+  "subtitle": "对照 Dempster-Laird-Rubin (1977) 与 CS229 §12，从 Jensen 不等式推导 ELBO 单调上升，在真实数据上实现软聚类与 BIC 模型选择",
+  "difficulty": "Advanced",
+  "estimated_minutes": 65,
+  "prerequisites": [
+    "完成 Unit 04（多元高斯）与 Unit 08（K-Means++ 聚类）",
+    "Jensen 不等式与 KL 散度非负性",
+    "Cholesky / 对数行列式 slogdet 数值计算"
+  ],
+  "dataset_id": "uci_wine",
+  "business_scenario": {
+    "title": "无标注理化批次的软概率密度估计、边界不确定性识别与自动簇数选择",
+    "domain": "统计推断 · 潜变量概率建模",
+    "problem": "K-Means 只能给出非黑即白的硬分配，并假设各簇都是等半径球体。然而真实葡萄酒产区化学特征存在明显的椭球倾斜协方差与跨类重叠边界。通过引入离散隐变量 z_i ~ Categorical(π) 构建高斯混合模型（GMM），我们不仅能估计每个样本归属各潜簇的软后验概率 γ_{ik}，还能通过 BIC 信息准则在无标签下自动识别潜簇数量 K。",
+    "decision_impact": "EM 算法是整个隐变量机器学习（GMM、HMM、VAE 变分推断）的共同理论基石。亲手验证每轮观测对数似然 ℓ(θ) 严格单调不降，是理解 ELBO 变分下界最直接的方式。",
+    "evaluation_focus": "实现数值稳定的多元高斯对数密度、对数空间 E-step 响应度、带协方差正则地板的 M-step 与 BIC 计算，严格校验观测对数似然单调上升定理与高无监督簇纯度。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "dempster_1977_em",
+      "section": "Sections 1–3 (General EM Algorithm & Monotonic Likelihood Theorem)",
+      "focus": "溯源 EM 算法的开创性论文及其单调收敛证明框架。",
+      "essential": false
+    },
+    {
+      "source_id": "cs229_notes",
+      "section": "Part IV, Section 12 (The EM Algorithm & Mixtures of Gaussians)",
+      "focus": "用 Jensen 不等式完整推导观测对数似然的紧下界 (ELBO)，证明 E-step 令下界相切、M-step 抬升下界，从而必然保证 ℓ(θ^(t+1)) ≥ ℓ(θ^(t))。",
+      "essential": true
+    },
+    {
+      "source_id": "bishop_prml_2006",
+      "section": "Chapter 9.2–9.4 (Mixtures of Gaussians, EM & Variational Lower Bound)",
+      "focus": "深入理解 GMM 的协方差奇异坍缩（Singularity）陷阱以及为何需要 `reg_covar` 正则下界。",
+      "essential": true
+    },
+    {
+      "source_id": "mml_2020",
+      "section": "Chapter 11.2–11.3 (Parameter Learning via Maximum Likelihood & EM Algorithm)",
+      "focus": "结合线性代数细节掌握闭式 M-step 更新方程与责任度加权协方差估计。",
+      "essential": true
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "观测对数似然与证据下界 (Observed Log-Likelihood & ELBO)",
+      "latex": "\\ell(\\theta) = \\sum_{i=1}^{n}\\log\\sum_{k=1}^{K}\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k) \\ge \\sum_{i=1}^{n}\\sum_{k=1}^{K} q_i(k)\\log\\frac{\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k)}{q_i(k)}",
+      "source_id": "cs229_notes",
+      "citation_tag": "CS229 §12.1"
+    },
+    {
+      "label": "E-Step 后验责任度 (Responsibilities via Log-Sum-Exp)",
+      "latex": "\\gamma_{ik} = P(z_i = k \\mid \\mathbf{x}_i, \\theta) = \\frac{\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k)}{\\sum_{c=1}^{K} \\pi_c\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_c, \\boldsymbol{\\Sigma}_c)}",
+      "source_id": "bishop_prml_2006",
+      "citation_tag": "PRML §9.2.2"
+    },
+    {
+      "label": "M-Step 参数闭式更新与贝叶斯信息准则 (M-Step & BIC)",
+      "latex": "N_k = \\sum_{i=1}^{n}\\gamma_{ik}, \\; \\boldsymbol{\\mu}_k = \\frac{1}{N_k}\\sum_{i=1}^{n}\\gamma_{ik}\\mathbf{x}_i, \\; \\boldsymbol{\\Sigma}_k = \\frac{1}{N_k}\\sum_{i=1}^{n}\\gamma_{ik}(\\mathbf{x}_i - \\boldsymbol{\\mu}_k)(\\mathbf{x}_i - \\boldsymbol{\\mu}_k)^\\top + \\epsilon\\mathbf{I}, \\; \\text{BIC} = -2\\ell(\\hat{\\theta}) + p\\log n",
+      "source_id": "mml_2020",
+      "citation_tag": "MML §11.3 / ESL §7.7"
+    }
+  ],
+  "derivation_steps": [
+    "对 log Σ_k p(x_i, z_i=k) 引入任意隐变量分布 q_i(k) 并乘除 q_i(k)，利用 log 函数的严格凹性应用 Jensen 不等式导出 ELBO（CS229 §12.1）。",
+    "令不等式等号成立（要求 p(x_i, z_i)/q_i(z_i) 为常数），精确解出最优 q_i*(k) = P(z_i=k | x_i; θ) 即 E-step 责任度 γ_{ik}。",
+    "固定 γ_{ik} 对 π_k（带拉格朗日约束 Σπ_k=1）、μ_k 和 Σ_k⁻¹ 求偏导置零，推导出 M-step 加权闭式更新公式。"
+  ],
+  "complexity": {
+    "train": "O(T · (n K d² + K d³))",
+    "inference": "O(K d²) / 样本（预缓存 Σ_k⁻¹ 与 log|Σ_k| 后）",
+    "memory": "O(nK + K d²)",
+    "note": "当 d 较高时（如 d > 50），全协方差 GMM 需估计 K·d(d+1)/2 个协方差参数容易过拟合，工程中常降级为对角协方差 (diag) 或共享协方差 (tied)。"
+  },
+  "industrial_pitfalls": [
+    "协方差奇异坍缩（Bishop PRML Fig. 9.7）：若某一个高斯分量恰好只套住单个数据点，其方差 σ² → 0 会让似然密度冲向 +∞ 并引发矩阵求逆崩溃；生产实现必须对 Σ_k 对角线加上 `reg_covar * I` 正则下界。",
+    "直接调用 `np.linalg.det(Sigma)` 溢出/下溢：高维协方差行列式很容易下溢为 0 导致 `log(0) = -inf`；必须使用 `np.linalg.slogdet`（或 Cholesky 对角线对数和）在对数空间计算。",
+    "仅看最大似然选 K 必然过拟合：随着分量数 K 增加，训练对数似然几乎单调上升；必须使用带自由度惩罚的 BIC / AIC 或留出验证集对数似然确定 K。"
+  ],
+  "reading_checkpoints": [
+    "为什么当各高斯分量协方差矩阵退化为 εI 且 ε → 0 时，GMM 的 EM 算法精确退化为 K-Means 硬聚类算法？",
+    "EM 算法保证了每一步观测对数似然 ℓ(θ) 绝不下降，那它是否保证找到全局最大似然解？为什么需要多次重启或 K-Means++ 初始化？",
+    "全协方差 GMM 共有多少个自由参数 p = (K-1) + Kd + K·d(d+1)/2？为什么 BIC 在 K 过大时会因为 p·log(n) 惩罚项回升？"
+  ],
+  "implementation_tasks": [
+    "实现 `log_gaussian_pdf(X, mean, cov)`：基于 `np.linalg.slogdet` 与 `np.linalg.solve` 数值稳健计算多元高斯对数密度。",
+    "实现 `GaussianMixture.fit(X)`：完成 E-step 对数责任度（log-sum-exp）、精确观测对数似然记录 `log_likelihood_history_` 及带 `reg_covar` 的 M-step。",
+    "实现 `predict_proba(X)`、`predict(X)` 与 `bic(X)` 贝叶斯信息准则计算。"
+  ],
+  "research_questions": [
+    "调节右侧可视化中的潜簇数 `n_components`（2 → 6），观察 BIC 曲线在真实 UCI Wine 3 品种数据集上的最小值出现在哪个 K？",
+    "在二维 PCA 软分配散点图中，哪些边界葡萄酒样本的归属置信度 max_k γ_{ik} 低于 0.85？这体现了概率生成模型相比硬聚类的何种业务价值？"
+  ],
+  "visualizer": {
+    "kind": "gmm_em_viz",
+    "title": "EM 对数似然单调上升证明、软后验不确定性分布与 BIC 簇数选择曲线",
+    "description": "在 UCI Wine 178 例真实化学成分数据上，实时展示你手写 GMM 的观测对数似然严格单调上升轨迹、软责任度不确定性热图与 K=1..6 的 BIC 模型选择曲线。",
+    "controls": [
+      {
+        "key": "n_components",
+        "label": "高斯分量数 (K)",
+        "type": "slider",
+        "min": 2,
+        "max": 6,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "key": "reg_covar",
+        "label": "协方差正则下界 (ε)",
+        "type": "slider",
+        "min": 0.001,
+        "max": 0.2,
+        "step": 0.005,
+        "default": 0.005
+      }
+    ]
+  }
+}

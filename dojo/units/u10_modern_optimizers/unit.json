@@ -1,0 +1,138 @@
+{
+  "id": "modern-optimizers",
+  "order": 10,
+  "stage": "阶段四 · 深度学习核心与现代优化",
+  "stage_en": "Stage IV · Deep Learning Core & Modern Optimization",
+  "title": "现代深度学习优化器：Momentum、RMSProp、Adam 与余弦退火",
+  "title_en": "Modern Deep Optimization: Momentum, RMSProp, Adam & Cosine LR",
+  "subtitle": "对照 Polyak (1964)、Kingma & Ba (2015) 与 Loshchilov & Hutter (2017)，手写自适应优化器家族并在真实病态峡谷与神经网络上实测收敛差异",
+  "difficulty": "Advanced",
+  "estimated_minutes": 65,
+  "prerequisites": [
+    "完成 Unit 01（条件数与梯度下降）与 Unit 09（MLP 反向传播）",
+    "指数移动平均 (EMA) 及其初始零偏置修正推导",
+    "随机梯度下降中的噪声与曲率不均衡概念"
+  ],
+  "dataset_id": "uci_digits",
+  "business_scenario": {
+    "title": "深度学习训练基础设施的优化器选型与收敛稳定性调优",
+    "domain": "深度学习系统 · 训练优化工程",
+    "problem": "工业级深度网络各层参数梯度尺度往往相差数个数量级，且目标曲面存在大量高曲率狭长峡谷（Ill-Conditioned Ravines）。普通 SGD 要么步长过小龟速爬行，要么步长过大在峡谷壁剧烈震荡发散。需要系统掌握一阶动量加速、二阶自适应缩放及余弦学习率调度的数学机理。",
+    "decision_impact": "在相同模型架构与完全相同的初始权重下，优化器与学习率调度直接决定模型能否在有限算力预算内收敛到低损失极小值，并显著影响最终泛化精度。",
+    "evaluation_focus": "精确实现 SGD、Polyak Momentum、RMSProp、带偏差修正的 Adam（Kingma & Ba Alg.1）以及 SGDR 余弦退火调度器，通过单步精确数值断言与真实 UCI 手写数字 MLP 同初始权重对比基准。"
+  },
+  "primary_readings": [
+    {
+      "source_id": "kingma_ba_2015_adam",
+      "section": "Sections 2–3 & Algorithm 1 (Adam & Initialization Bias Correction)",
+      "focus": "逐行精读 Adam 算法伪代码，并亲自推导为何一阶矩 m_t 与二阶矩 v_t 从 0 初始化时，必须除以 (1 - β₁ᵗ) 与 (1 - β₂ᵗ) 消除早期偏向零的偏差。",
+      "essential": true
+    },
+    {
+      "source_id": "goh_2017_momentum",
+      "section": "Full Interactive Visual Essay (Why Momentum Really Works)",
+      "focus": "透彻理解重球动量如何在 Hessian 高曲率方向阻尼震荡、在低曲率方向加速推进，实现二次型上的平方级收敛加速。",
+      "essential": true
+    },
+    {
+      "source_id": "polyak_1964_momentum",
+      "section": "Section 1 (The Heavy-Ball Method)",
+      "focus": "了解动量优化器在数值分析与迭代法中的历史本源。",
+      "essential": false
+    },
+    {
+      "source_id": "loshchilov_2017_sgdr",
+      "section": "Section 3, Equation (5) (Cosine Annealing Learning Rate Schedule)",
+      "focus": "掌握现代大语言模型与视觉模型标配的平滑余弦学习率衰减公式。",
+      "essential": true
+    },
+    {
+      "source_id": "goodfellow_dl_2016",
+      "section": "Chapter 8.3 & 8.5 (Basic Algorithms: Momentum & Adaptive Learning Rates)",
+      "focus": "系统梳理 SGD、Momentum、RMSProp 与 Adam 的理论演进脉络。",
+      "essential": false
+    }
+  ],
+  "canonical_equations": [
+    {
+      "label": "Polyak 重球动量更新 (Heavy-Ball Momentum)",
+      "latex": "\\mathbf{v}_t = \\beta \\mathbf{v}_{t-1} + \\mathbf{g}_t, \\quad \\boldsymbol{\\theta}_t = \\boldsymbol{\\theta}_{t-1} - \\eta \\mathbf{v}_t",
+      "source_id": "polyak_1964_momentum",
+      "citation_tag": "Polyak 1964 / DL §8.3.2"
+    },
+    {
+      "label": "Adam 一二阶矩估计与偏差修正 (Kingma & Ba, Alg. 1)",
+      "latex": "\\mathbf{m}_t = \\beta_1 \\mathbf{m}_{t-1} + (1-\\beta_1)\\mathbf{g}_t, \\quad \\mathbf{v}_t = \\beta_2 \\mathbf{v}_{t-1} + (1-\\beta_2)\\mathbf{g}_t^2, \\quad \\hat{\\mathbf{m}}_t = \\frac{\\mathbf{m}_t}{1-\\beta_1^t}, \\; \\hat{\\mathbf{v}}_t = \\frac{\\mathbf{v}_t}{1-\\beta_2^t}",
+      "source_id": "kingma_ba_2015_adam",
+      "citation_tag": "Kingma & Ba 2015, Alg. 1"
+    },
+    {
+      "label": "Adam 自适应参数更新 (Adam Step)",
+      "latex": "\\boldsymbol{\\theta}_t = \\boldsymbol{\\theta}_{t-1} - \\eta \\frac{\\hat{\\mathbf{m}}_t}{\\sqrt{\\hat{\\mathbf{v}}_t} + \\epsilon}",
+      "source_id": "kingma_ba_2015_adam",
+      "citation_tag": "Kingma & Ba 2015, §2"
+    },
+    {
+      "label": "余弦退火学习率调度 (Cosine Annealing LR)",
+      "latex": "\\eta_t = \\eta_{\\min} + \\frac{1}{2}(\\eta_{\\max} - \\eta_{\\min})\\left(1 + \\cos\\!\\left(\\frac{t}{T}\\pi\\right)\\right)",
+      "source_id": "loshchilov_2017_sgdr",
+      "citation_tag": "Loshchilov & Hutter 2017, Eq. (5)"
+    }
+  ],
+  "derivation_steps": [
+    "展开指数移动平均 v_t = (1-β₂) Σ_{i=1}^t β₂^{t-i} g_i²，假设梯度二阶矩平稳 E[g_i²] = E[g²]，利用等比数列求和证明 E[v_t] = (1 - β₂^t) E[g²]（Kingma & Ba §3）。",
+    "验证当 t=1 且 β₂=0.999 时，若不做 1/(1-β₂^t) 偏差修正，√v₁ 会比真实梯度 RMS 小约 31.6 倍，导致第一步步长剧烈失真。",
+    "分析 Adam 更新步长 Δθ ≈ ±η·sign(g) 的尺度不变性：为何对目标函数乘以常数 100 时，SGD 会立刻爆炸而 Adam 几乎保持完全相同的轨迹？"
+  ],
+  "complexity": {
+    "train": "每步 O(P)，P 为参数总量",
+    "inference": "无额外推理开销",
+    "memory": "SGD: 1×P | Momentum/RMSProp: 2×P | Adam: 3×P（需额外存 m 与 v 状态张量）",
+    "note": "大模型训练中 Adam 优化器状态（FP32 m、v 与主权重）往往占据显存大头，这也是 ZeRO/LoRA/8-bit Adam 等系统优化的根源。"
+  },
+  "industrial_pitfalls": [
+    "L2 正则化与 Adam 耦合（AdamW 诞生原因）：直接把 λw 加进梯度 g_t 会被 1/√v_t 缩放，导致大梯度参数权重衰减变弱；生产 Transformer 训练应采用解耦权重衰减（Decoupled Weight Decay）。",
+    "Adam 的 ε 数值敏感性：默认 ε=1e-8 在半精度 (FP16) 训练下易下溢或导致极小梯度处步长抖动，工业实践中常将 ε 调大至 1e-6 甚至 1e-5。",
+    "忽略学习率调度：恒定学习率会在训练末期在极小值碗底持续噪声震荡，配合 Cosine Annealing 退火能显著压低最终收敛损失。"
+  ],
+  "reading_checkpoints": [
+    "为何当 β₂ = 0.999 时，Adam 在前几十步必须除以 (1 - β₂ᵗ)？去掉偏差修正会导致初期更新过大还是过小？",
+    "对比 SGD+Momentum 与 Adam 的显存开销：对于一个 7B 参数的 FP32 模型，Adam 仅优化器状态 (m, v) 就需要多少 GB 显存？",
+    "为什么在极度病态（各特征量纲相差 50 倍）的二次损失曲面上，RMSProp/Adam 几乎无需手动标准化即可直指最优点，而 SGD 会沿峭壁来回弹跳？"
+  ],
+  "implementation_tasks": [
+    "实现 `SGD.step(params, grads)` 与 `Momentum.step(params, grads)`（维护每参数速度字典 `self.v`）。",
+    "实现 `RMSProp.step(params, grads)`（维护梯度平方滑动平均 `self.s`）。",
+    "实现 `Adam.step(params, grads)`（维护时间步 `self.t`、一阶矩 `self.m`、二阶矩 `self.v` 及精确偏差修正）。",
+    "实现 `cosine_annealing_lr(step, total_steps, lr_max, lr_min)`。"
+  ],
+  "research_questions": [
+    "在右侧『未标准化病态临床峡谷』实时轨迹图中，对比 SGD、Momentum、RMSProp 与 Adam 走出 50 倍尺度差峡谷的路径：为何 Adam 几乎走出一条直线？",
+    "在右侧 UCI 手写数字真实 MLP 训练曲线中切换 `adam_lr` 与 `beta1`，观察四种优化器从完全相同的初始权重出发，谁在前 10 轮最快突破 90% 测试集准确率？"
+  ],
+  "visualizer": {
+    "kind": "modern_optimizers_viz",
+    "title": "四优化器病态峡谷轨迹对比、真实手写数字 MLP 收敛竞赛与余弦退火曲线",
+    "description": "在未标准化真实糖尿病病态二次曲面与 UCI 1,797 例手写数字 MLP 上，同起点实测你手写的 SGD、Polyak Momentum、RMSProp、Adam 与余弦退火调度器。",
+    "controls": [
+      {
+        "key": "adam_lr",
+        "label": "Adam 初始学习率 (η)",
+        "type": "slider",
+        "min": 0.005,
+        "max": 0.08,
+        "step": 0.005,
+        "default": 0.025
+      },
+      {
+        "key": "momentum_beta",
+        "label": "动量衰减系数 (β)",
+        "type": "slider",
+        "min": 0.5,
+        "max": 0.96,
+        "step": 0.04,
+        "default": 0.9
+      }
+    ]
+  }
+}

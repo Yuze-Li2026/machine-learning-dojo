@@ -1,0 +1,220 @@
+import type { CurriculumBundle, EngineMode, EngineStatus, EvaluationResult } from '../types/dojo';
+
+const LOCAL_HEALTH_URL = '/api/health';
+const LOCAL_CURRICULUM_URL = '/api/curriculum';
+const LOCAL_EVAL_URL = '/api/evaluate';
+const STATIC_CURRICULUM_URL = './dojo-bundle/curriculum.json';
+const STATIC_RUNTIME_URL = new URL('./dojo-bundle/py_runtime.json', window.location.href).href;
+
+class DojoEngineClient {
+  private mode: EngineMode = 'local';
+  private localAvailable = false;
+  private localInfo = '';
+  private worker: Worker | null = null;
+  private workerReady = false;
+  private workerBootPromise: Promise<void> | null = null;
+  private nextReqId = 1;
+  private pending = new Map<number, { resolve: (r: EvaluationResult) => void; reject: (e: Error) => void }>();
+  private statusListeners = new Set<(s: EngineStatus) => void>();
+
+  public subscribe(fn: (s: EngineStatus) => void): () => void {
+    this.statusListeners.add(fn);
+    return () => this.statusListeners.delete(fn);
+  }
+
+  private emitStatus(status: EngineStatus): void {
+    for (const fn of this.statusListeners) fn(status);
+  }
+
+  public getMode(): EngineMode {
+    return this.mode;
+  }
+
+  public isLocalAvailable(): boolean {
+    return this.localAvailable;
+  }
+
+  public async bootstrap(): Promise<{ bundle: CurriculumBundle; status: EngineStatus }> {
+    // 1. Probe local native Python engine (active when running `npm run dev` locally)
+    try {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 1400);
+      const res = await fetch(LOCAL_HEALTH_URL, { signal: ctrl.signal });
+      window.clearTimeout(timer);
+      if (res.ok) {
+        const info = await res.json();
+        if (info?.status === 'ok') {
+          this.localAvailable = true;
+          this.mode = 'local';
+          this.localInfo = `Python ${info.python} · NumPy ${info.numpy}`;
+          const curRes = await fetch(LOCAL_CURRICULUM_URL);
+          const bundle: CurriculumBundle = await curRes.json();
+          const status: EngineStatus = {
+            mode: 'local',
+            ready: true,
+            label: '本地原生 Python 引擎',
+            detail: this.localInfo,
+          };
+          this.emitStatus(status);
+          return { bundle, status };
+        }
+      }
+    } catch {
+      // Local runner not running -> seamlessly use static bundle + Pyodide WASM
+    }
+
+    // 2. Fallback to static GitHub-Pages-compatible bundle + Pyodide WebAssembly Worker
+    this.localAvailable = false;
+    this.mode = 'pyodide';
+    const curRes = await fetch(STATIC_CURRICULUM_URL);
+    if (!curRes.ok) {
+      throw new Error(`无法加载课程包 (${curRes.status})，请先运行 npm run sync-bundle。`);
+    }
+    const bundle: CurriculumBundle = await curRes.json();
+    const status: EngineStatus = {
+      mode: 'pyodide',
+      ready: false,
+      label: '浏览器 Pyodide WASM 引擎',
+      detail: '首次运行将自动加载 WebAssembly NumPy 内核',
+    };
+    this.emitStatus(status);
+    return { bundle, status };
+  }
+
+  public async switchMode(target: EngineMode): Promise<EngineStatus> {
+    if (target === 'local' && !this.localAvailable) {
+      throw new Error('本地 Python Runner (127.0.0.1:8765) 未启动。请使用 `npm run dev` 启动本地服务。');
+    }
+    this.mode = target;
+    if (target === 'local') {
+      const s: EngineStatus = {
+        mode: 'local',
+        ready: true,
+        label: '本地原生 Python 引擎',
+        detail: this.localInfo,
+      };
+      this.emitStatus(s);
+      return s;
+    }
+
+    if (this.workerReady) {
+      const s: EngineStatus = {
+        mode: 'pyodide',
+        ready: true,
+        label: '浏览器 Pyodide WASM 引擎',
+        detail: 'CPython + NumPy (WebAssembly 就绪)',
+      };
+      this.emitStatus(s);
+      return s;
+    }
+
+    const s: EngineStatus = {
+      mode: 'pyodide',
+      ready: false,
+      label: '浏览器 Pyodide WASM 引擎',
+      detail: '点击运行即可加载浏览器内 Python/NumPy 内核',
+    };
+    this.emitStatus(s);
+    return s;
+  }
+
+  private async ensurePyodideReady(): Promise<void> {
+    if (this.workerReady) return;
+    if (this.workerBootPromise) return this.workerBootPromise;
+
+    this.workerBootPromise = new Promise<void>((resolve, reject) => {
+      const worker = new Worker(new URL('./pyodideWorker.ts', import.meta.url), { type: 'module' });
+      this.worker = worker;
+
+      const failBoot = (err: Error) => {
+        this.workerBootPromise = null;
+        this.workerReady = false;
+        worker.terminate();
+        this.worker = null;
+        reject(err);
+      };
+
+      worker.onmessage = (ev: MessageEvent) => {
+        const msg = ev.data;
+        if (msg.type === 'status') {
+          this.emitStatus({
+            mode: 'pyodide',
+            ready: false,
+            label: 'Pyodide 初始化中',
+            detail: msg.message,
+          });
+        } else if (msg.type === 'ready') {
+          this.workerReady = true;
+          this.emitStatus({
+            mode: 'pyodide',
+            ready: true,
+            label: 'Pyodide WASM',
+            detail: 'CPython + NumPy (WASM)',
+          });
+          resolve();
+        } else if (msg.type === 'result') {
+          const entry = this.pending.get(msg.requestId);
+          if (entry) {
+            this.pending.delete(msg.requestId);
+            entry.resolve(msg.payload);
+          }
+        } else if (msg.type === 'error') {
+          if (msg.requestId !== undefined) {
+            const entry = this.pending.get(msg.requestId);
+            if (entry) {
+              this.pending.delete(msg.requestId);
+              entry.reject(new Error(msg.message));
+            }
+          } else {
+            failBoot(new Error(msg.message));
+          }
+        }
+      };
+
+      worker.onerror = (err) => {
+        failBoot(new Error(err.message || 'Pyodide Worker crashed'));
+      };
+
+      worker.postMessage({ type: 'init', runtimeBundleUrl: STATIC_RUNTIME_URL });
+    });
+
+    return this.workerBootPromise;
+  }
+
+  public async evaluate(
+    unitId: string,
+    code: string,
+    params: Record<string, unknown> = {}
+  ): Promise<EvaluationResult> {
+    if (this.mode === 'local') {
+      const res = await fetch(LOCAL_EVAL_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unit_id: unitId, code, params }),
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`本地引擎调用失败 (${res.status}): ${text}`);
+      }
+      return (await res.json()) as EvaluationResult;
+    }
+
+    await this.ensurePyodideReady();
+    if (!this.worker) {
+      throw new Error('Pyodide Worker 未创建');
+    }
+    const requestId = this.nextReqId++;
+    return new Promise<EvaluationResult>((resolve, reject) => {
+      this.pending.set(requestId, { resolve, reject });
+      this.worker!.postMessage({
+        type: 'evaluate',
+        requestId,
+        unitId,
+        code,
+        params,
+      });
+    });
+  }
+}
+
+export const dojoEngine = new DojoEngineClient();
