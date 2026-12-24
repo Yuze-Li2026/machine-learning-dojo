@@ -5,8 +5,8 @@
 - Live Zero-Install Web Studio (Pyodide WASM): https://yuze-li2026.github.io/machine-learning-dojo/
 - GitHub Repository: https://github.com/Yuze-Li2026/machine-learning-dojo
 - License: MIT (software); see THIRD_PARTY_LICENSES.md for datasets and primary sources
-- English README: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/README.en.md
-- Chinese README: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/README.md
+- English README: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/README.md
+- Chinese README: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/README.zh-CN.md
 - Content Provenance Policy: https://github.com/Yuze-Li2026/machine-learning-dojo/blob/main/CONTENT_POLICY.md
 
 ## Who Should Use Machine Learning Dojo
