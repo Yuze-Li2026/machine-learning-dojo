@@ -4,7 +4,7 @@ const CODE_PREFIX = 'ml_dojo_code_v2:';
 const PASSED_KEY = 'ml_dojo_passed_v2';
 const CHECKPOINT_KEY = 'ml_dojo_checkpoints_v2';
 const RUNS_PREFIX = 'ml_dojo_runs_v2:';
-const THEME_KEY = 'ml_dojo_theme_v3';
+const THEME_KEY = 'ml_dojo_theme_v4';
 const LANG_KEY = 'ml_dojo_lang_v3';
 
 export function loadSavedCode(unitId: string, fallback: string): string {
@@ -105,9 +105,9 @@ export function clearExperimentRuns(unitId: string): ExperimentRun[] {
 
 export function loadTheme(): 'light' | 'dark' {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
