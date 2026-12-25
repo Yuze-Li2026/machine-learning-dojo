@@ -89,14 +89,14 @@ class DojoEngineClient {
 
   public async switchMode(target: EngineMode): Promise<EngineStatus> {
     if (target === 'local' && !this.localAvailable) {
-      throw new Error('本地 Python Runner (127.0.0.1:8765) 未启动。请使用 `npm run dev` 启动本地服务。');
+      throw new Error('Local Python runner (127.0.0.1:8765) is not running. Start it with `npm run dev`.');
     }
     this.mode = target;
     if (target === 'local') {
       const s: EngineStatus = {
         mode: 'local',
         ready: true,
-        label: '本地原生 Python 引擎',
+        label: 'Local Python',
         detail: this.localInfo,
       };
       this.emitStatus(s);
@@ -107,8 +107,8 @@ class DojoEngineClient {
       const s: EngineStatus = {
         mode: 'pyodide',
         ready: true,
-        label: '浏览器 Pyodide WASM 引擎',
-        detail: 'CPython + NumPy (WebAssembly 就绪)',
+        label: 'Pyodide WASM',
+        detail: 'CPython + NumPy (WebAssembly ready)',
       };
       this.emitStatus(s);
       return s;
@@ -117,8 +117,8 @@ class DojoEngineClient {
     const s: EngineStatus = {
       mode: 'pyodide',
       ready: false,
-      label: '浏览器 Pyodide WASM 引擎',
-      detail: '点击运行即可加载浏览器内 Python/NumPy 内核',
+      label: 'Pyodide WASM',
+      detail: 'WebAssembly NumPy runtime loads automatically on first run',
     };
     this.emitStatus(s);
     return s;
@@ -146,7 +146,7 @@ class DojoEngineClient {
           this.emitStatus({
             mode: 'pyodide',
             ready: false,
-            label: 'Pyodide 初始化中',
+            label: 'Pyodide Initializing',
             detail: msg.message,
           });
         } else if (msg.type === 'ready') {
@@ -200,14 +200,14 @@ class DojoEngineClient {
       });
       if (!res.ok) {
         const text = await res.text();
-        throw new Error(`本地引擎调用失败 (${res.status}): ${text}`);
+        throw new Error(`Local engine error (${res.status}): ${text}`);
       }
       return (await res.json()) as EvaluationResult;
     }
 
     await this.ensurePyodideReady();
     if (!this.worker) {
-      throw new Error('Pyodide Worker 未创建');
+      throw new Error('Pyodide Worker not initialized');
     }
     const requestId = this.nextReqId++;
     return new Promise<EvaluationResult>((resolve, reject) => {

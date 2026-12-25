@@ -16,7 +16,7 @@ interface CodeWorkspaceProps {
   onChangeCode: (next: string) => void;
   onRun: () => void;
   onResetStarter: () => void;
-  onLoadReference: () => void;
+  onRunReference: () => void;
   onOpenDiff: () => void;
 }
 
@@ -62,7 +62,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   onChangeCode,
   onRun,
   onResetStarter,
-  onLoadReference,
+  onRunReference,
   onOpenDiff,
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -137,15 +137,21 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
           <button type="button" className="btn" onClick={onOpenDiff} title={lang === 'en' ? 'Compare with reference' : '对比参考实现'}>
             <GitCompare size={12} /> Diff
           </button>
-          <button type="button" className="btn" onClick={onLoadReference}>
-            {lang === 'en' ? 'Reference' : '参考实现'}
+          <button
+            type="button"
+            className="btn"
+            disabled={running}
+            onClick={onRunReference}
+            title={lang === 'en' ? 'Run reference solution without overwriting your draft' : '独立运行参考实现（保留当前草稿，不计入通过）'}
+          >
+            {lang === 'en' ? 'Run Ref' : '运行参考'}
           </button>
           <button
             type="button"
             className="btn btn-primary"
             disabled={running}
             onClick={onRun}
-            title={lang === 'en' ? 'Run tests (Ctrl/Cmd + Enter)' : '运行测试 (Ctrl/Cmd + Enter)'}
+            title={lang === 'en' ? 'Run your code tests (Ctrl/Cmd + Enter)' : '运行你的代码测试 (Ctrl/Cmd + Enter)'}
           >
             <Play size={12} /> {running ? (lang === 'en' ? 'Running...' : '运行中...') : (lang === 'en' ? 'Run' : '运行')}
           </button>
@@ -157,14 +163,25 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
       <div className="ide-console">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 7 }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
-            Test Output
+            {lang === 'en' ? 'Test Output' : '测试输出'}
           </span>
           {result && (
-            <span className={`run-pill ${result.passed ? 'pass' : 'fail'}`}>
-              {result.passed ? 'PASS' : 'FAIL'} · {result.duration_ms.toFixed(1)} ms
+            <span className={`run-pill ${result.source === 'reference' ? 'demo' : result.passed ? 'pass' : 'fail'}`}>
+              {result.source === 'reference'
+                ? (lang === 'en' ? `REF DEMO · ${result.passed ? 'PASS' : 'FAIL'}` : `参考演示 · ${result.passed ? '通过' : '未通过'}`)
+                : (result.passed ? (lang === 'en' ? 'PASS' : '自主通过') : (lang === 'en' ? 'FAIL' : '未通过'))}{' '}
+              · {result.duration_ms.toFixed(1)} ms
             </span>
           )}
         </div>
+
+        {result?.source === 'reference' && (
+          <div className="demo-banner">
+            {lang === 'en'
+              ? 'Reference demo run — your editor draft is preserved and this run does not count toward unit mastery.'
+              : '当前为参考实现独立演示 — 已完整保留你的编辑草稿，本次运行不计入自主通过进度。'}
+          </div>
+        )}
 
         {!result ? (
           <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>

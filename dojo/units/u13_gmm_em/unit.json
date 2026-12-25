@@ -109,7 +109,8 @@
         "min": 2,
         "max": 6,
         "step": 1,
-        "default": 3
+        "default": 3,
+        "label_en": "Gaussian Components (K)"
       },
       {
         "key": "reg_covar",
@@ -117,9 +118,11 @@
         "type": "slider",
         "min": 0.001,
         "max": 0.2,
-        "step": 0.005,
-        "default": 0.005
+        "step": 0.001,
+        "default": 0.005,
+        "label_en": "Covariance Floor (ε)"
       }
-    ]
+    ],
+    "title_en": "EM Monotonic Log-Likelihood Proof, Posterior Uncertainty & BIC Model Selection"
   }
 }

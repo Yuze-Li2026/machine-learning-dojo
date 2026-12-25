@@ -50,14 +50,14 @@ function ensureDir(fs: any, dirPath: string): void {
 }
 
 async function bootPyodide(runtimeBundleUrl: string): Promise<void> {
-  self.postMessage({ type: 'status', message: '正在加载 Pyodide WebAssembly Python 运行时...' });
+  self.postMessage({ type: 'status', message: 'Loading Pyodide WebAssembly Python runtime...' });
   const pyodideMod = await import(/* @vite-ignore */ `${PYODIDE_INDEX_URL}pyodide.mjs`);
   pyodide = await pyodideMod.loadPyodide({ indexURL: PYODIDE_INDEX_URL });
 
-  self.postMessage({ type: 'status', message: '正在加载 NumPy 科学计算内核...' });
+  self.postMessage({ type: 'status', message: 'Loading NumPy scientific kernel...' });
   await pyodide.loadPackage(['numpy']);
 
-  self.postMessage({ type: 'status', message: '正在挂载真实 UCI/Efron 数据集与验证框架...' });
+  self.postMessage({ type: 'status', message: 'Mounting verified datasets & test harness...' });
   const resp = await fetch(runtimeBundleUrl);
   if (!resp.ok) {
     throw new Error(`Failed to fetch py_runtime.json (${resp.status})`);

@@ -31,6 +31,18 @@ def main() -> int:
     curriculum = json.loads(cur_path.read_text(encoding="utf-8"))
     runtime = json.loads(rt_path.read_text(encoding="utf-8"))
     assert curriculum["audit"]["ok"], "Bundled provenance audit is not ok"
+    # Verify every unit has English visualizer labels & exact slider step alignment
+    for u in curriculum["units"]:
+        v = u["visualizer"]
+        assert v.get("title_en"), f"Missing visualizer.title_en in {u['id']}"
+        for c in v.get("controls", []):
+            assert c.get("label_en"), f"Missing control label_en in {u['id']}/{c['key']}"
+            if c.get("type") == "slider":
+                mn, mx, st, df = float(c["min"]), float(c["max"]), float(c["step"]), float(c["default"])
+                k = (df - mn) / st
+                assert abs(k - round(k)) < 1e-6 and mn - 1e-9 <= df <= mx + 1e-9, (
+                    f"Slider {u['id']}/{c['key']} default={df} not aligned to min={mn}, step={st}"
+                )
     print(
         f"[static-bundle] curriculum.json={cur_path.stat().st_size / 1024:.1f} KB | "
         f"py_runtime.json={rt_path.stat().st_size / 1024:.1f} KB | units={len(curriculum['units'])}"

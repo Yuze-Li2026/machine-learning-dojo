@@ -131,20 +131,38 @@
         "label": "注意力模式",
         "type": "select",
         "options": [
-          { "label": "双向自注意力 (Encoder / ViT)", "value": "false" },
-          { "label": "因果掩码自注意力 (Decoder / GPT)", "value": "true" }
+          {
+            "label": "双向自注意力 (Encoder / ViT)",
+            "value": "false",
+            "label_en": "Bidirectional Self-Attention (Encoder / ViT)"
+          },
+          {
+            "label": "因果掩码自注意力 (Decoder / GPT)",
+            "value": "true",
+            "label_en": "Causal Masked Attention (Decoder / GPT)"
+          }
         ],
-        "default": "false"
+        "default": "false",
+        "label_en": "Attention Mask"
       },
       {
         "key": "scale",
         "label": "1/√d_k 缩放因子",
         "type": "select",
         "options": [
-          { "label": "开启 1/√d_k 缩放 (论文标准)", "value": "true" },
-          { "label": "关闭缩放 (观察 Softmax 饱和)", "value": "false" }
+          {
+            "label": "开启 1/√d_k 缩放 (论文标准)",
+            "value": "true",
+            "label_en": "Enabled 1/√d_k (Paper Default)"
+          },
+          {
+            "label": "关闭缩放 (观察 Softmax 饱和)",
+            "value": "false",
+            "label_en": "Disabled (Observe Softmax Saturation)"
+          }
         ],
-        "default": "true"
+        "default": "true",
+        "label_en": "1/√d_k Scaling"
       },
       {
         "key": "sample_digit",
@@ -153,8 +171,10 @@
         "min": 0,
         "max": 9,
         "step": 1,
-        "default": 8
+        "default": 8,
+        "label_en": "NIST Digit Sample"
       }
-    ]
+    ],
+    "title_en": "Multi-Head Attention Heatmap, 1/√d_k Entropy Collapse, Pre-LN vs. Post-LN & PE Spectrum"
   }
 }

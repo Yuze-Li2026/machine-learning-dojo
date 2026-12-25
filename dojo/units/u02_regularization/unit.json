@@ -116,8 +116,10 @@
         "min": 0.5,
         "max": 35.0,
         "step": 0.5,
-        "default": 5.0
+        "default": 5.0,
+        "label_en": "Penalty λ"
       }
-    ]
+    ],
+    "title_en": "Ridge vs. Lasso Regularization Paths & K-Fold Bias-Variance Curve"
   }
 }

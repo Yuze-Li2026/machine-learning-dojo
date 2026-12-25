@@ -108,11 +108,12 @@ export interface ComplexityInfo {
 export interface VisualizerControl {
   key: string;
   label: string;
+  label_en?: string;
   type: 'slider' | 'select';
   min?: number;
   max?: number;
   step?: number;
-  options?: Array<{ label: string; value: string }>;
+  options?: Array<{ label: string; label_en?: string; value: string }>;
   default: number | string;
 }
 
@@ -147,6 +148,7 @@ export interface DojoUnit {
   visualizer: {
     kind: string;
     title: string;
+    title_en?: string;
     description: string;
     controls: VisualizerControl[];
   };
@@ -181,6 +183,7 @@ export interface TestCaseResult {
 export interface EvaluationResult {
   unit_id: string;
   passed: boolean;
+  source?: 'user' | 'reference';
   passed_count?: number;
   total_count?: number;
   duration_ms: number;
@@ -196,6 +199,7 @@ export interface ExperimentRun {
   unitId: string;
   timestamp: string;
   passed: boolean;
+  source?: 'user' | 'reference';
   durationMs: number;
   params: Record<string, number | string>;
   metrics: Record<string, string | number>;

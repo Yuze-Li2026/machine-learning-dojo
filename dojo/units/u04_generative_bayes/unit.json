@@ -106,21 +106,32 @@
         "key": "lda_reg",
         "label": "LDA 协方差收缩 (reg)",
         "type": "slider",
-        "min": 0.001,
+        "min": 0.005,
         "max": 0.8,
-        "step": 0.02,
-        "default": 0.02
+        "step": 0.005,
+        "default": 0.02,
+        "label_en": "LDA Shrinkage (reg)"
       },
       {
         "key": "model_view",
         "label": "2D 边界展示模型",
         "type": "select",
         "options": [
-          { "label": "LDA (共享全协方差 · 线性边界)", "value": "lda" },
-          { "label": "Gaussian Naive Bayes (对角协方差 · 二次边界)", "value": "gnb" }
+          {
+            "label": "LDA (共享全协方差 · 线性边界)",
+            "value": "lda",
+            "label_en": "LDA (Shared Covariance · Linear Boundary)"
+          },
+          {
+            "label": "Gaussian Naive Bayes (对角协方差 · 二次边界)",
+            "value": "gnb",
+            "label_en": "Gaussian Naive Bayes (Diagonal · Quadratic)"
+          }
         ],
-        "default": "lda"
+        "default": "lda",
+        "label_en": "2D Decision Boundary Model"
       }
-    ]
+    ],
+    "title_en": "Gaussian Naive Bayes vs. LDA Boundaries, Posterior Calibration & Covariance Heatmap"
   }
 }

@@ -110,7 +110,8 @@
         "min": 0.05,
         "max": 0.95,
         "step": 0.05,
-        "default": 0.5
+        "default": 0.5,
+        "label_en": "Decision Threshold (τ)"
       },
       {
         "key": "lam",
@@ -119,8 +120,10 @@
         "min": 0.0,
         "max": 1.0,
         "step": 0.05,
-        "default": 0.05
+        "default": 0.05,
+        "label_en": "L2 Penalty (λ)"
       }
-    ]
+    ],
+    "title_en": "Probability Decision Surface, ROC Curve & Clinical Risk Threshold"
   }
 }

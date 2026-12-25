@@ -1209,10 +1209,27 @@ sup {
   border-color: var(--emerald-border);
 }
 
+.run-pill.demo {
+  background: var(--navy-soft);
+  color: var(--navy);
+  border-color: var(--navy-border);
+}
+
 .run-pill.fail {
   background: var(--vermilion-soft);
   color: var(--vermilion);
   border-color: var(--vermilion-border);
+}
+
+.demo-banner {
+  margin-bottom: 12px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--navy-border);
+  background: var(--navy-soft);
+  color: var(--navy);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .controls-bar {

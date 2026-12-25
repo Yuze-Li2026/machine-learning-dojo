@@ -109,7 +109,8 @@
         "min": 16,
         "max": 64,
         "step": 8,
-        "default": 32
+        "default": 32,
+        "label_en": "Hidden Units (H)"
       },
       {
         "key": "lr",
@@ -118,8 +119,10 @@
         "min": 0.05,
         "max": 0.5,
         "step": 0.05,
-        "default": 0.2
+        "default": 0.2,
+        "label_en": "Learning Rate (η)"
       }
-    ]
+    ],
+    "title_en": "Live Autograd DAG (Forward/Grad), Layer Gradient Norms & 8×8 Hidden Filters"
   }
 }

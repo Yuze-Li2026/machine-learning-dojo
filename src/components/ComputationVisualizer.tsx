@@ -90,28 +90,42 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
     return <Visualizer trace={trace} />;
   };
 
-  const pillClass = running ? '' : result ? (result.passed ? 'pass' : 'fail') : '';
+  const isRefDemo = result?.source === 'reference';
+  const pillClass = running ? '' : result ? (isRefDemo ? 'demo' : result.passed ? 'pass' : 'fail') : '';
   const pillText = running
-    ? 'RUNNING'
+    ? (lang === 'en' ? 'RUNNING' : '运行中')
     : result
-      ? `${result.passed ? 'PASS' : 'FAIL'} · ${result.duration_ms.toFixed(1)} ms`
+      ? isRefDemo
+        ? `${lang === 'en' ? 'REF DEMO' : '参考演示'} · ${result.duration_ms.toFixed(1)} ms`
+        : `${result.passed ? (lang === 'en' ? 'PASS' : '自主通过') : (lang === 'en' ? 'FAIL' : '未通过')} · ${result.duration_ms.toFixed(1)} ms`
       : 'IDLE';
+
+  const vizTitle = lang === 'en' ? (unit.visualizer.title_en || unit.visualizer.title) : unit.visualizer.title;
 
   return (
     <div className="pane-scroll viz-scroll">
       <div className="viz-header">
-        <div className="viz-title">{unit.visualizer.title}</div>
+        <div className="viz-title">{vizTitle}</div>
         <span className={`run-pill ${pillClass}`}>{pillText}</span>
       </div>
+
+      {isRefDemo && (
+        <div className="demo-banner">
+          {lang === 'en'
+            ? 'Reference demo trace — your draft is untouched and this run does not mark the unit complete.'
+            : '当前为参考实现演示轨迹 — 你的代码草稿未被覆盖，且不计入自主完成。'}
+        </div>
+      )}
 
       {unit.visualizer.controls.length > 0 && (
         <div className="controls-bar">
           {unit.visualizer.controls.map((ctrl) => {
             const val = params[ctrl.key] ?? ctrl.default;
+            const ctrlLabel = lang === 'en' ? (ctrl.label_en || ctrl.label) : ctrl.label;
             return (
               <div key={ctrl.key} className="control-item">
                 <div className="control-label">
-                  <span>{ctrl.label}</span>
+                  <span>{ctrlLabel}</span>
                   <span className="control-val">{String(val)}</span>
                 </div>
                 {ctrl.type === 'slider' ? (
@@ -132,7 +146,7 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
                   >
                     {ctrl.options?.map((opt) => (
                       <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                        {lang === 'en' ? (opt.label_en || opt.label) : opt.label}
                       </option>
                     ))}
                   </select>

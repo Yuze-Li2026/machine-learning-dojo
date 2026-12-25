@@ -104,18 +104,29 @@
         "min": 1,
         "max": 6,
         "step": 1,
-        "default": 3
+        "default": 3,
+        "label_en": "Max Depth"
       },
       {
         "key": "criterion",
         "label": "不纯度准则",
         "type": "select",
         "options": [
-          { "label": "Gini Impurity", "value": "gini" },
-          { "label": "Shannon Entropy", "value": "entropy" }
+          {
+            "label": "Gini Impurity",
+            "value": "gini",
+            "label_en": "Gini Impurity"
+          },
+          {
+            "label": "Shannon Entropy",
+            "value": "entropy",
+            "label_en": "Shannon Entropy"
+          }
         ],
-        "default": "gini"
+        "default": "gini",
+        "label_en": "Impurity Criterion"
       }
-    ]
+    ],
+    "title_en": "CART Recursive Tree Structure & Axis-Aligned Decision Regions"
   }
 }

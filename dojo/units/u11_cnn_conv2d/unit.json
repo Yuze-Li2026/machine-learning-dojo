@@ -104,7 +104,8 @@
         "min": 4,
         "max": 8,
         "step": 2,
-        "default": 6
+        "default": 6,
+        "label_en": "Conv Channels (C_out)"
       },
       {
         "key": "inspect_digit",
@@ -113,8 +114,10 @@
         "min": 0,
         "max": 9,
         "step": 1,
-        "default": 3
+        "default": 3,
+        "label_en": "Sample Digit"
       }
-    ]
+    ],
+    "title_en": "Learned 3×3 Conv Kernels, 6×6 Feature Maps, 3×3 Pooled Maps & Softmax Confidence"
   }
 }

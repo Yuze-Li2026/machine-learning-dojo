@@ -49,8 +49,8 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
             <thead>
               <tr>
                 <th>#</th>
-                <th>Time</th>
-                <th>Status</th>
+                <th>{lang === 'en' ? 'Time' : '时间'}</th>
+                <th>{lang === 'en' ? 'Status' : '状态'}</th>
                 {paramKeys.map((k) => (
                   <th key={k}>{k}</th>
                 ))}
@@ -59,16 +59,24 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
                     {k}
                   </th>
                 ))}
-                <th>Duration</th>
+                <th>{lang === 'en' ? 'Duration' : '耗时'}</th>
               </tr>
             </thead>
             <tbody>
-              {runs.map((r) => (
+              {runs.map((r) => {
+                const isRef = r.source === 'reference';
+                const statusColor = isRef ? 'var(--navy)' : r.passed ? 'var(--emerald)' : 'var(--vermilion)';
+                const statusText = isRef
+                  ? (lang === 'en' ? 'REF DEMO' : '参考演示')
+                  : r.passed
+                    ? (lang === 'en' ? 'PASS' : '自主通过')
+                    : (lang === 'en' ? 'FAIL' : '未通过');
+                return (
                 <tr key={r.id}>
                   <td style={{ fontWeight: 700 }}>{r.id}</td>
                   <td>{r.timestamp}</td>
-                  <td style={{ fontWeight: 700, color: r.passed ? 'var(--emerald)' : 'var(--vermilion)' }}>
-                    {r.passed ? 'PASS' : 'FAIL'}
+                  <td style={{ fontWeight: 700, color: statusColor }}>
+                    {statusText}
                   </td>
                   {paramKeys.map((k) => (
                     <td key={k}>{String(r.params[k] ?? '-')}</td>
@@ -80,7 +88,8 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
                   ))}
                   <td>{r.durationMs.toFixed(1)} ms</td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

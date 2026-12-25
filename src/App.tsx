@@ -148,10 +148,16 @@ export default function App() {
   }, []);
 
   const executeUnit = useCallback(
-    async (targetUnit: DojoUnit, codeToRun: string, paramsToUse: Record<string, number | string>) => {
+    async (
+      targetUnit: DojoUnit,
+      codeToRun: string,
+      paramsToUse: Record<string, number | string>,
+      source: 'user' | 'reference' = 'user'
+    ) => {
       setRunning(true);
       try {
-        const res = await dojoEngine.evaluate(targetUnit.id, codeToRun, paramsToUse);
+        const rawRes = await dojoEngine.evaluate(targetUnit.id, codeToRun, paramsToUse);
+        const res: EvaluationResult = { ...rawRes, source };
         setResultsByUnit((prev) => ({ ...prev, [targetUnit.id]: res }));
         const now = new Date();
         const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
@@ -159,13 +165,16 @@ export default function App() {
           unitId: targetUnit.id,
           timestamp: ts,
           passed: res.passed,
+          source,
           durationMs: res.duration_ms,
           params: { ...paramsToUse },
           metrics: { ...(res.metrics ?? {}) },
         });
         setRunsByUnit((prev) => ({ ...prev, [targetUnit.id]: updatedRuns }));
 
-        if (res.passed) {
+        // Only autonomous user implementations count toward unit mastery;
+        // reference demos never mark a unit as completed.
+        if (res.passed && source === 'user') {
           setPassedUnits(markUnitPassed(targetUnit.id));
         }
       } catch (err: any) {
@@ -174,6 +183,7 @@ export default function App() {
           [targetUnit.id]: {
             unit_id: targetUnit.id,
             passed: false,
+            source,
             duration_ms: 0,
             stdout: '',
             error: err?.message ?? String(err),
@@ -202,7 +212,7 @@ export default function App() {
     if (!unit) return;
     const code = codeByUnit[unit.id] ?? unit.starter_code;
     const params = paramsByUnit[unit.id] ?? defaultParamsFor(unit);
-    void executeUnit(unit, code, params);
+    void executeUnit(unit, code, params, 'user');
   }, [unit, codeByUnit, paramsByUnit, executeUnit]);
 
   const handleResetStarter = useCallback(() => {
@@ -211,18 +221,13 @@ export default function App() {
     setCodeByUnit((prev) => ({ ...prev, [unit.id]: unit.starter_code }));
   }, [unit]);
 
-  const handleLoadReference = useCallback(
-    (andRun = false) => {
-      if (!unit) return;
-      setCodeByUnit((prev) => ({ ...prev, [unit.id]: unit.reference_code }));
-      saveCode(unit.id, unit.reference_code);
-      if (andRun) {
-        const params = paramsByUnit[unit.id] ?? defaultParamsFor(unit);
-        void executeUnit(unit, unit.reference_code, params);
-      }
-    },
-    [unit, paramsByUnit, executeUnit]
-  );
+  // Execute reference solution independently without overwriting the user's saved draft
+  // and without marking the unit as autonomously completed.
+  const handleRunReference = useCallback(() => {
+    if (!unit) return;
+    const params = paramsByUnit[unit.id] ?? defaultParamsFor(unit);
+    void executeUnit(unit, unit.reference_code, params, 'reference');
+  }, [unit, paramsByUnit, executeUnit]);
 
   const handleParamChange = useCallback(
     (key: string, value: number | string) => {
@@ -230,11 +235,13 @@ export default function App() {
       const nextParams = { ...(paramsByUnit[unit.id] ?? defaultParamsFor(unit)), [key]: value };
       setParamsByUnit((prev) => ({ ...prev, [unit.id]: nextParams }));
 
-      if (resultsByUnit[unit.id]?.trace) {
+      const prevRes = resultsByUnit[unit.id];
+      if (prevRes?.trace) {
+        const source = prevRes.source === 'reference' ? 'reference' : 'user';
         if (debounceRef.current) window.clearTimeout(debounceRef.current);
         debounceRef.current = window.setTimeout(() => {
-          const code = codeByUnit[unit.id] ?? unit.starter_code;
-          void executeUnit(unit, code, nextParams);
+          const code = source === 'reference' ? unit.reference_code : (codeByUnit[unit.id] ?? unit.starter_code);
+          void executeUnit(unit, code, nextParams, source);
         }, 180);
       }
     },
@@ -388,7 +395,7 @@ export default function App() {
               onChangeCode={handleCodeChange}
               onRun={handleRunCurrent}
               onResetStarter={handleResetStarter}
-              onLoadReference={() => handleLoadReference(false)}
+              onRunReference={handleRunReference}
               onOpenDiff={() => setShowDiff(true)}
             />
           )}
@@ -425,9 +432,7 @@ export default function App() {
               lang={lang}
               onChangeParam={handleParamChange}
               onOpenCode={() => setCenterTab('code')}
-              onPreviewReference={() => {
-                handleLoadReference(true);
-              }}
+              onPreviewReference={handleRunReference}
             />
           ) : (
             <ExperimentTracker

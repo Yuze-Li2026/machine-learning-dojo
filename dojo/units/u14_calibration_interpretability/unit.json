@@ -110,7 +110,8 @@
         "min": 1.5,
         "max": 5.0,
         "step": 0.5,
-        "default": 3.5
+        "default": 3.5,
+        "label_en": "Overconfidence Scale (α)"
       },
       {
         "key": "patient_idx",
@@ -119,8 +120,10 @@
         "min": 0,
         "max": 19,
         "step": 1,
-        "default": 2
+        "default": 2,
+        "label_en": "Test Case Index"
       }
-    ]
+    ],
+    "title_en": "Reliability Diagram, Temperature NLL Curve, Permutation Importance & Shapley Attribution"
   }
 }

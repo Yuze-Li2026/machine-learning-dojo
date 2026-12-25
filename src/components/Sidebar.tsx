@@ -64,7 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className="sidebar">
       <div className="sidebar-header">
         <div className="progress-row">
-          <span>Curriculum</span>
+          <span>{lang === 'en' ? 'Curriculum' : '课程进度'}</span>
           <span className="progress-count">
             {passedUnits.size} / {units.length}
           </span>

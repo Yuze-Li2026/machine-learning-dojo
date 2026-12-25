@@ -163,7 +163,7 @@ export function buildMarkdownLabReport(unit: DojoUnit, runs: ExperimentRun[]): s
       const row = [
         `#${r.id}`,
         r.timestamp,
-        r.passed ? 'PASS' : 'FAIL',
+        r.source === 'reference' ? 'REF DEMO' : r.passed ? 'PASS' : 'FAIL',
         ...paramKeys.map((k) => String(r.params[k] ?? '-')),
         ...metricKeys.map((k) => String(r.metrics[k] ?? '-')),
         r.durationMs.toFixed(1),
