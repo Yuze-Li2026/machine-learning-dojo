@@ -35,47 +35,53 @@ class DojoEngineClient {
   }
 
   public async bootstrap(): Promise<{ bundle: CurriculumBundle; status: EngineStatus }> {
-    // 1. Probe local native Python engine (active when running `npm run dev` locally)
-    try {
-      const ctrl = new AbortController();
-      const timer = window.setTimeout(() => ctrl.abort(), 1400);
-      const res = await fetch(LOCAL_HEALTH_URL, { signal: ctrl.signal });
-      window.clearTimeout(timer);
-      if (res.ok) {
-        const info = await res.json();
-        if (info?.status === 'ok') {
-          this.localAvailable = true;
-          this.mode = 'local';
-          this.localInfo = `Python ${info.python} · NumPy ${info.numpy}`;
-          const curRes = await fetch(LOCAL_CURRICULUM_URL);
-          const bundle: CurriculumBundle = await curRes.json();
-          const status: EngineStatus = {
-            mode: 'local',
-            ready: true,
-            label: '本地原生 Python 引擎',
-            detail: this.localInfo,
-          };
-          this.emitStatus(status);
-          return { bundle, status };
+    // 1. Probe local native Python engine only when served on localhost / 127.0.0.1
+    //    (prevents wasted latency and 404 console errors on static GitHub Pages)
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (isLocalHost) {
+      try {
+        const ctrl = new AbortController();
+        const timer = window.setTimeout(() => ctrl.abort(), 1400);
+        const res = await fetch(LOCAL_HEALTH_URL, { signal: ctrl.signal });
+        window.clearTimeout(timer);
+        if (res.ok) {
+          const info = await res.json();
+          if (info?.status === 'ok') {
+            this.localAvailable = true;
+            this.mode = 'local';
+            this.localInfo = `Python ${info.python} · NumPy ${info.numpy}`;
+            const curRes = await fetch(LOCAL_CURRICULUM_URL);
+            const bundle: CurriculumBundle = await curRes.json();
+            const status: EngineStatus = {
+              mode: 'local',
+              ready: true,
+              label: 'Local Python',
+              detail: this.localInfo,
+            };
+            this.emitStatus(status);
+            return { bundle, status };
+          }
         }
+      } catch {
+        // Local runner not running -> seamlessly use static bundle + Pyodide WASM
       }
-    } catch {
-      // Local runner not running -> seamlessly use static bundle + Pyodide WASM
     }
 
-    // 2. Fallback to static GitHub-Pages-compatible bundle + Pyodide WebAssembly Worker
+    // 2. Static GitHub-Pages-compatible bundle + Pyodide WebAssembly Worker
     this.localAvailable = false;
     this.mode = 'pyodide';
     const curRes = await fetch(STATIC_CURRICULUM_URL);
     if (!curRes.ok) {
-      throw new Error(`无法加载课程包 (${curRes.status})，请先运行 npm run sync-bundle。`);
+      throw new Error(`Failed to load curriculum bundle (${curRes.status}). Run npm run sync-bundle first.`);
     }
     const bundle: CurriculumBundle = await curRes.json();
     const status: EngineStatus = {
       mode: 'pyodide',
       ready: false,
-      label: '浏览器 Pyodide WASM 引擎',
-      detail: '首次运行将自动加载 WebAssembly NumPy 内核',
+      label: 'Pyodide WASM',
+      detail: 'WebAssembly NumPy runtime loads automatically on first run',
     };
     this.emitStatus(status);
     return { bundle, status };
