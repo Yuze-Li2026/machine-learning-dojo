@@ -26,7 +26,7 @@ import {
   Unit15MicroGptViz,
 } from './visualizers/Stage6Visualizers';
 
-export type TraceVisualizerComponent = React.FC<{ trace: Record<string, any> }>;
+export type TraceVisualizerComponent = React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }>;
 
 /**
  * Declarative registry mapping evaluator `trace.kind` strings to React visualizers.
@@ -87,7 +87,7 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
         </div>
       );
     }
-    return <Visualizer trace={trace} />;
+    return <Visualizer trace={trace} lang={lang} />;
   };
 
   const isRefDemo = result?.source === 'reference';

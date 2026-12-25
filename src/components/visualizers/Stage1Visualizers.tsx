@@ -15,7 +15,7 @@ const PALETTE = [
   '#475569',
 ];
 
-export const Unit01LinearViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit01LinearViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const contourOption = useMemo<echarts.EChartsCoreOption>(() => {
     const gx: number[] = trace.grid_x;
     const gy: number[] = trace.grid_y;
@@ -131,16 +131,16 @@ export const Unit01LinearViz: React.FC<{ trace: Record<string, any> }> = ({ trac
       yAxis: { type: 'value', name: 'Weight' },
       series: [
         { name: 'Normal Eq (OLS)', type: 'bar', data: rows.map((r) => r.ols), itemStyle: { color: '#0f766e' } },
-        { name: `GD (lr=${trace.params.lr}, ${trace.params.epochs}步)`, type: 'bar', data: rows.map((r) => r.gd), itemStyle: { color: '#1d4ed8' } },
+        { name: `GD (lr=${trace.params.lr}, ${trace.params.epochs}${lang === 'en' ? ' steps' : '步'})`, type: 'bar', data: rows.map((r) => r.gd), itemStyle: { color: '#1d4ed8' } },
       ],
     };
-  }, [trace]);
+  }, [trace, lang]);
 
   return (
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">损失等高面与梯度下降轨迹</div>
+          <div className="card-title">{lang === 'en' ? 'Loss Contours & Gradient Descent Trajectory' : '损失等高面与梯度下降轨迹'}</div>
           <span className="tag">
             κ: {trace.conditioning.raw_cond} → {trace.conditioning.scaled_cond}
           </span>
@@ -150,14 +150,14 @@ export const Unit01LinearViz: React.FC<{ trace: Record<string, any> }> = ({ trac
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">训练损失曲线 J(w, b)</div>
+          <div className="card-title">{lang === 'en' ? 'Training Loss Curve J(w, b)' : '训练损失曲线 J(w, b)'}</div>
         </div>
         <EChartBox option={lossOption} height={220} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">参数对比：OLS vs. 梯度下降</div>
+          <div className="card-title">{lang === 'en' ? 'Parameter Comparison: OLS vs. Gradient Descent' : '参数对比：OLS vs. 梯度下降'}</div>
         </div>
         <EChartBox option={weightsOption} height={235} />
       </div>
@@ -165,7 +165,7 @@ export const Unit01LinearViz: React.FC<{ trace: Record<string, any> }> = ({ trac
   );
 };
 
-export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const [mode, setMode] = useState<'lasso' | 'ridge'>('lasso');
 
   const pathOption = useMemo<echarts.EChartsCoreOption>(() => {
@@ -211,15 +211,15 @@ export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any> }> =
       },
       yAxis: [
         { type: 'value', name: 'MSE', scale: true },
-        { type: 'value', name: '非零特征数', min: 0, max: 10 },
+        { type: 'value', name: lang === 'en' ? 'Non-Zero Features' : '非零特征数', min: 0, max: 10 },
       ],
       series: [
         { name: 'Train MSE', type: 'line', data: trace.train_mse, showSymbol: false, lineStyle: { color: '#64748b', type: 'dashed' } },
         { name: '5-Fold CV MSE', type: 'line', data: trace.cv_mse, showSymbol: false, lineStyle: { color: '#c2410c', width: 2.5 } },
-        { name: '非零特征数', type: 'bar', yAxisIndex: 1, data: trace.nnz_curve, itemStyle: { color: 'rgba(15, 118, 110, 0.22)' } },
+        { name: lang === 'en' ? 'Non-Zero Features' : '非零特征数', type: 'bar', yAxisIndex: 1, data: trace.nnz_curve, itemStyle: { color: 'rgba(15, 118, 110, 0.22)' } },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const snapOption = useMemo<echarts.EChartsCoreOption>(() => {
@@ -241,7 +241,7 @@ export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any> }> =
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">正则化系数路径 (Efron et al., 2004)</div>
+          <div className="card-title">{lang === 'en' ? 'Regularization Coefficient Paths (Efron et al., 2004)' : '正则化系数路径 (Efron et al., 2004)'}</div>
           <div className="seg-group">
             <button type="button" className={`seg-btn ${mode === 'lasso' ? 'active' : ''}`} onClick={() => setMode('lasso')}>
               Lasso (L1)
@@ -256,7 +256,7 @@ export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any> }> =
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">5 折交叉验证 MSE 与非零特征数</div>
+          <div className="card-title">{lang === 'en' ? '5-Fold CV MSE & Non-Zero Features' : '5 折交叉验证 MSE 与非零特征数'}</div>
           <span className="tag">λ* = {trace.best_lam}</span>
         </div>
         <EChartBox option={cvOption} height={235} />
@@ -264,7 +264,7 @@ export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any> }> =
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">系数对比 (λ = {trace.selected_lam})</div>
+          <div className="card-title">{lang === 'en' ? `Coefficient Comparison (λ = ${trace.selected_lam})` : `系数对比 (λ = ${trace.selected_lam})`}</div>
         </div>
         <EChartBox option={snapOption} height={225} />
       </div>
@@ -272,14 +272,14 @@ export const Unit02RegularizationViz: React.FC<{ trace: Record<string, any> }> =
   );
 };
 
-export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit03LogisticViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const rocOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'item' },
       legend: { top: 0, textStyle: { fontSize: 11 } },
       grid: { top: 30, right: 20, bottom: 40, left: 48 },
-      xAxis: { type: 'value', name: 'FPR (误报率)', min: 0, max: 1, nameLocation: 'middle', nameGap: 24 },
-      yAxis: { type: 'value', name: 'TPR (恶性召回率)', min: 0, max: 1 },
+      xAxis: { type: 'value', name: lang === 'en' ? 'FPR (False Positive Rate)' : 'FPR (误报率)', min: 0, max: 1, nameLocation: 'middle', nameGap: 24 },
+      yAxis: { type: 'value', name: lang === 'en' ? 'TPR (Malignant Recall)' : 'TPR (恶性召回率)', min: 0, max: 1 },
       series: [
         {
           name: `ROC Curve (AUC=${trace.auc})`,
@@ -297,7 +297,7 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
           lineStyle: { color: '#94a3b8', type: 'dashed', width: 1.5 },
         },
         {
-          name: `当前阈值 τ=${trace.threshold}`,
+          name: lang === 'en' ? `Threshold τ=${trace.threshold}` : `当前阈值 τ=${trace.threshold}`,
           type: 'scatter',
           data: [trace.operating_point],
           symbolSize: 13,
@@ -306,7 +306,7 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
         },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const surfaceOption = useMemo<echarts.EChartsCoreOption>(
@@ -337,7 +337,7 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
       series: [
         { name: 'P(Malignant)', type: 'heatmap', data: trace.surface, silent: true },
         {
-          name: '良性真实病例',
+          name: lang === 'en' ? 'Benign Cases' : '良性真实病例',
           type: 'scatter',
           data: trace.benign_pts,
           symbolSize: 6,
@@ -345,7 +345,7 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
           z: 5,
         },
         {
-          name: '恶性真实病例',
+          name: lang === 'en' ? 'Malignant Cases' : '恶性真实病例',
           type: 'scatter',
           data: trace.malignant_pts,
           symbolSize: 6,
@@ -354,7 +354,7 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
         },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const histOption = useMemo<echarts.EChartsCoreOption>(
@@ -363,13 +363,13 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
       legend: { top: 0, textStyle: { fontSize: 11 } },
       grid: { top: 28, right: 16, bottom: 38, left: 44 },
       xAxis: { type: 'category', data: trace.prob_bins, axisLabel: { fontSize: 10 } },
-      yAxis: { type: 'value', name: '病例数' },
+      yAxis: { type: 'value', name: lang === 'en' ? 'Cases' : '病例数' },
       series: [
-        { name: '实际良性', type: 'bar', data: trace.hist_benign, itemStyle: { color: '#0f766e' } },
-        { name: '实际恶性', type: 'bar', data: trace.hist_malignant, itemStyle: { color: '#c2410c' } },
+        { name: lang === 'en' ? 'Actual Benign' : '实际良性', type: 'bar', data: trace.hist_benign, itemStyle: { color: '#0f766e' } },
+        { name: lang === 'en' ? 'Actual Malignant' : '实际恶性', type: 'bar', data: trace.hist_malignant, itemStyle: { color: '#c2410c' } },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const cm = trace.confusion as { tp: number; fp: number; fn: number; tn: number };
@@ -378,23 +378,23 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">混淆矩阵 (τ = {trace.threshold})</div>
+          <div className="card-title">{lang === 'en' ? `Confusion Matrix (τ = ${trace.threshold})` : `混淆矩阵 (τ = ${trace.threshold})`}</div>
           <span className="tag" style={{ background: cm.fn > 0 ? 'var(--vermilion-soft)' : 'var(--emerald-soft)', color: cm.fn > 0 ? 'var(--vermilion)' : 'var(--emerald)' }}>
             FN = {cm.fn}
           </span>
         </div>
         <div className="cm-grid">
           <div />
-          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>预测 0 (良性)</div>
-          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>预测 1 (恶性)</div>
-          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>实际 0</div>
+          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>{lang === 'en' ? 'Pred 0 (Benign)' : '预测 0 (良性)'}</div>
+          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>{lang === 'en' ? 'Pred 1 (Malignant)' : '预测 1 (恶性)'}</div>
+          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>{lang === 'en' ? 'Actual 0' : '实际 0'}</div>
           <div className="cm-cell" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}>
             TN = {cm.tn}
           </div>
           <div className="cm-cell" style={{ background: 'var(--bg-subtle)', color: 'var(--ink-primary)' }}>
             FP = {cm.fp}
           </div>
-          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>实际 1</div>
+          <div style={{ fontWeight: 600, color: 'var(--ink-secondary)' }}>{lang === 'en' ? 'Actual 1' : '实际 1'}</div>
           <div className="cm-cell" style={{ background: 'var(--vermilion-soft)', color: 'var(--vermilion)' }}>
             FN = {cm.fn}
           </div>
@@ -406,7 +406,7 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">ROC 曲线</div>
+          <div className="card-title">{lang === 'en' ? 'ROC Curve' : 'ROC 曲线'}</div>
           <span className="tag">AUC = {trace.auc}</span>
         </div>
         <EChartBox option={rocOption} height={240} />
@@ -414,14 +414,14 @@ export const Unit03LogisticViz: React.FC<{ trace: Record<string, any> }> = ({ tr
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">二维概率边界</div>
+          <div className="card-title">{lang === 'en' ? '2D Probability Boundary' : '二维概率边界'}</div>
         </div>
         <EChartBox option={surfaceOption} height={265} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">预测概率分布</div>
+          <div className="card-title">{lang === 'en' ? 'Predicted Probability Distribution' : '预测概率分布'}</div>
         </div>
         <EChartBox option={histOption} height={200} />
       </div>

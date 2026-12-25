@@ -48,7 +48,7 @@ const MatrixGrid: React.FC<{
   );
 };
 
-export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const boundaryOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'item' },
@@ -100,7 +100,7 @@ export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any> }> = ({ 
         nameGap: 25,
       },
       yAxis: [
-        { type: 'value', name: 'Test NLL (越低越校准)' },
+        { type: 'value', name: lang === 'en' ? 'Test NLL (lower is better)' : 'Test NLL (越低越校准)' },
         { type: 'value', name: 'Accuracy (%)', min: 80, max: 102 },
       ],
       series: [
@@ -115,7 +115,7 @@ export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any> }> = ({ 
         { name: 'LDA Test Acc (%)', type: 'line', yAxisIndex: 1, data: trace.reg_acc, lineStyle: { color: '#0f766e', width: 2 } },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const covOption = useMemo<echarts.EChartsCoreOption>(
@@ -143,7 +143,9 @@ export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any> }> = ({ 
       <div className="card">
         <div className="card-header">
           <div className="card-title">
-            {trace.model_view === 'lda' ? '决策边界 (LDA)' : '决策边界 (Gaussian NB)'}
+            {trace.model_view === 'lda'
+              ? (lang === 'en' ? 'Decision Boundary (LDA)' : '决策边界 (LDA)')
+              : (lang === 'en' ? 'Decision Boundary (Gaussian NB)' : '决策边界 (Gaussian NB)')}
           </div>
           <span className="tag">reg = {trace.lda_reg}</span>
         </div>
@@ -152,14 +154,14 @@ export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any> }> = ({ 
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">协方差收缩与测试集 NLL</div>
+          <div className="card-title">{lang === 'en' ? 'Covariance Shrinkage vs. Test NLL' : '协方差收缩与测试集 NLL'}</div>
         </div>
         <EChartBox option={regOption} height={225} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">类内合并相关矩阵 Σ (13×13)</div>
+          <div className="card-title">{lang === 'en' ? 'Pooled Correlation Matrix Σ (13×13)' : '类内合并相关矩阵 Σ (13×13)'}</div>
         </div>
         <EChartBox option={covOption} height={270} />
       </div>
@@ -167,7 +169,7 @@ export const Unit04GenerativeViz: React.FC<{ trace: Record<string, any> }> = ({ 
   );
 };
 
-export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const [raceMetric, setRaceMetric] = useState<'loss' | 'acc'>('loss');
 
   const ravineOption = useMemo<echarts.EChartsCoreOption>(() => {
@@ -188,8 +190,8 @@ export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any> }> = ({ 
       tooltip: { trigger: 'item' },
       legend: { top: 0, textStyle: { fontSize: 10.5 } },
       grid: { top: 32, right: 16, bottom: 40, left: 48 },
-      xAxis: { type: 'category', data: gx.map((v) => v.toFixed(0)), name: 'w(s1_tc 高曲率)', nameLocation: 'middle', nameGap: 24, axisLabel: { interval: 4, fontSize: 10 } },
-      yAxis: { type: 'category', data: gy.map((v) => v.toFixed(0)), name: 'w(s5_ltg 低曲率)', axisLabel: { interval: 4, fontSize: 10 } },
+      xAxis: { type: 'category', data: gx.map((v) => v.toFixed(0)), name: lang === 'en' ? 'w(s1_tc High Curvature)' : 'w(s1_tc 高曲率)', nameLocation: 'middle', nameGap: 24, axisLabel: { interval: 4, fontSize: 10 } },
+      yAxis: { type: 'category', data: gy.map((v) => v.toFixed(0)), name: lang === 'en' ? 'w(s5_ltg Low Curvature)' : 'w(s5_ltg 低曲率)', axisLabel: { interval: 4, fontSize: 10 } },
       visualMap: {
         min: minV,
         max: minV + 4500,
@@ -205,7 +207,7 @@ export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any> }> = ({ 
         { name: 'Optimum', type: 'scatter', data: [opt], symbol: 'diamond', symbolSize: 12, itemStyle: { color: '#10b981', borderColor: '#fff', borderWidth: 2 }, z: 10 },
       ],
     };
-  }, [trace]);
+  }, [trace, lang]);
 
   const raceOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
@@ -257,20 +259,20 @@ export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any> }> = ({ 
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">病态二次曲面优化轨迹 (κ ≈ 31)</div>
+          <div className="card-title">{lang === 'en' ? 'Ill-Conditioned Quadratic Trajectories (κ ≈ 31)' : '病态二次曲面优化轨迹 (κ ≈ 31)'}</div>
         </div>
         <EChartBox option={ravineOption} height={280} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">MLP 优化器收敛对比</div>
+          <div className="card-title">{lang === 'en' ? 'MLP Optimizer Convergence Comparison' : 'MLP 优化器收敛对比'}</div>
           <div className="seg-group">
             <button type="button" className={`seg-btn ${raceMetric === 'loss' ? 'active' : ''}`} onClick={() => setRaceMetric('loss')}>
-              训练损失
+              {lang === 'en' ? 'Train Loss' : '训练损失'}
             </button>
             <button type="button" className={`seg-btn ${raceMetric === 'acc' ? 'active' : ''}`} onClick={() => setRaceMetric('acc')}>
-              测试准确率
+              {lang === 'en' ? 'Test Acc' : '测试准确率'}
             </button>
           </div>
         </div>
@@ -279,7 +281,7 @@ export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any> }> = ({ 
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">余弦退火学习率</div>
+          <div className="card-title">{lang === 'en' ? 'Cosine Annealing Learning Rate' : '余弦退火学习率'}</div>
         </div>
         <EChartBox option={cosOption} height={185} />
       </div>
@@ -287,7 +289,7 @@ export const Unit10OptimizersViz: React.FC<{ trace: Record<string, any> }> = ({ 
   );
 };
 
-export const Unit11CnnViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit11CnnViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const probOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
@@ -332,7 +334,7 @@ export const Unit11CnnViz: React.FC<{ trace: Record<string, any> }> = ({ trace }
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">逐层特征图 (Digit {trace.inspect_digit})</div>
+          <div className="card-title">{lang === 'en' ? `Layer Feature Maps (Digit ${trace.inspect_digit})` : `逐层特征图 (Digit ${trace.inspect_digit})`}</div>
           <span className="tag" style={{ background: trace.pred_digit === trace.inspect_digit ? 'var(--emerald-soft)' : 'var(--vermilion-soft)', color: trace.pred_digit === trace.inspect_digit ? 'var(--emerald)' : 'var(--vermilion)' }}>
             Pred: {trace.pred_digit}
           </span>
@@ -376,14 +378,14 @@ export const Unit11CnnViz: React.FC<{ trace: Record<string, any> }> = ({ trace }
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">Softmax 类别概率</div>
+          <div className="card-title">{lang === 'en' ? 'Softmax Class Probabilities' : 'Softmax 类别概率'}</div>
         </div>
         <EChartBox option={probOption} height={195} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">MiniLeNet 训练损失</div>
+          <div className="card-title">{lang === 'en' ? 'MiniLeNet Training Loss' : 'MiniLeNet 训练损失'}</div>
         </div>
         <EChartBox option={lossOption} height={195} />
       </div>

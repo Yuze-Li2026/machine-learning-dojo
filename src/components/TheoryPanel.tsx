@@ -320,7 +320,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
             disabled={!nextUnit}
             onClick={() => nextUnit && onSelectUnit(nextUnit.id)}
           >
-            {nextUnit ? `Unit ${String(nextUnit.order).padStart(2, '0')}` : lang === 'en' ? 'All Units Complete' : '全部单元完'}
+            {nextUnit ? `Unit ${String(nextUnit.order).padStart(2, '0')}` : lang === 'en' ? 'Last Unit' : '已是最后单元'}
             <ArrowRight size={13} />
           </button>
         </div>

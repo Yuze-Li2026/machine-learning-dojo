@@ -1,6 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type * as echarts from 'echarts';
 import { EChartBox } from '../EChartBox';
+
+function useIsDarkTheme(): boolean {
+  const [dark, setDark] = useState<boolean>(() => document.documentElement.getAttribute('data-theme') === 'dark');
+  useEffect(() => {
+    const mo = new MutationObserver(() => setDark(document.documentElement.getAttribute('data-theme') === 'dark'));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, []);
+  return dark;
+}
 
 function formatTreeForECharts(node: any): any {
   const countsStr = Object.entries(node.class_counts || {})
@@ -21,7 +31,8 @@ function formatTreeForECharts(node: any): any {
   };
 }
 
-export const Unit05TreeViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit05TreeViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
+  const isDark = useIsDarkTheme();
   const treeOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'item', triggerOn: 'mousemove' },
@@ -43,28 +54,28 @@ export const Unit05TreeViz: React.FC<{ trace: Record<string, any> }> = ({ trace 
             align: 'center',
             fontSize: 10,
             lineHeight: 13,
-            backgroundColor: '#f8fafc',
-            borderColor: '#cbd5e1',
+            backgroundColor: isDark ? '#1b202a' : '#f8fafc',
+            borderColor: isDark ? '#334155' : '#cbd5e1',
             borderWidth: 1,
             borderRadius: 4,
             padding: [3, 5],
-            color: '#0f172a',
+            color: isDark ? '#e6e4de' : '#0f172a',
           },
           leaves: {
             label: {
               position: 'bottom',
               verticalAlign: 'middle',
               align: 'center',
-              backgroundColor: '#f0fdfa',
-              borderColor: '#99f6e4',
-              color: '#115e59',
+              backgroundColor: isDark ? '#112a26' : '#f0fdfa',
+              borderColor: isDark ? '#256b5e' : '#99f6e4',
+              color: isDark ? '#6ee7b7' : '#115e59',
             },
           },
-          lineStyle: { color: '#94a3b8', width: 1.5, curveness: 0.25 },
+          lineStyle: { color: isDark ? '#475569' : '#94a3b8', width: 1.5, curveness: 0.25 },
         },
       ],
     }),
-    [trace]
+    [trace, isDark]
   );
 
   const partitionOption = useMemo<echarts.EChartsCoreOption>(
@@ -124,7 +135,7 @@ export const Unit05TreeViz: React.FC<{ trace: Record<string, any> }> = ({ trace 
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">CART 决策树结构</div>
+          <div className="card-title">{lang === 'en' ? 'CART Decision Tree Structure' : 'CART 决策树结构'}</div>
           <span className="tag">
             depth={trace.max_depth} · {trace.criterion}
           </span>
@@ -134,14 +145,14 @@ export const Unit05TreeViz: React.FC<{ trace: Record<string, any> }> = ({ trace 
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">特征空间划分 (flavanoids vs. color_intensity)</div>
+          <div className="card-title">{lang === 'en' ? 'Feature Space Partition (flavanoids vs. color_intensity)' : '特征空间划分 (flavanoids vs. color_intensity)'}</div>
         </div>
         <EChartBox option={partitionOption} height={260} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">树深与泛化准确率</div>
+          <div className="card-title">{lang === 'en' ? 'Tree Depth vs. Generalization Accuracy' : '树深与泛化准确率'}</div>
         </div>
         <EChartBox option={depthOption} height={210} />
       </div>
@@ -149,13 +160,13 @@ export const Unit05TreeViz: React.FC<{ trace: Record<string, any> }> = ({ trace 
   );
 };
 
-export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const stageOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'axis' },
       legend: { top: 0, textStyle: { fontSize: 10.5 } },
       grid: { top: 34, right: 18, bottom: 40, left: 50 },
-      xAxis: { type: 'category', data: trace.stages, name: '树数量 M', nameLocation: 'middle', nameGap: 24 },
+      xAxis: { type: 'category', data: trace.stages, name: lang === 'en' ? 'Trees M' : '树数量 M', nameLocation: 'middle', nameGap: 24 },
       yAxis: { type: 'value', name: 'RMSE', scale: true },
       series: [
         { name: 'RF Test RMSE', type: 'line', data: trace.rf_test_rmse, showSymbol: false, lineStyle: { color: '#0f766e', width: 2.5 } },
@@ -164,7 +175,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
         { name: 'GBDT Train RMSE', type: 'line', data: trace.gbdt_train_rmse, showSymbol: false, lineStyle: { color: '#c2410c', width: 1.5, type: 'dashed' } },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const residOption = useMemo<echarts.EChartsCoreOption>(
@@ -179,7 +190,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
       yAxis: { type: 'value', name: 'Std(y - F_m)', scale: true },
       series: [
         {
-          name: '伪残差标准差',
+          name: lang === 'en' ? 'Pseudo-Residual Std' : '伪残差标准差',
           type: 'line',
           data: trace.residual_stds,
           smooth: true,
@@ -188,7 +199,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
         },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const impOption = useMemo<echarts.EChartsCoreOption>(() => {
@@ -210,7 +221,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">Random Forest vs. GBDT 误差曲线</div>
+          <div className="card-title">{lang === 'en' ? 'Random Forest vs. GBDT Error Curves' : 'Random Forest vs. GBDT 误差曲线'}</div>
           <span className="tag">Single Tree RMSE={trace.single_tree_rmse}</span>
         </div>
         <EChartBox option={stageOption} height={265} />
@@ -218,7 +229,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">GBDT 伪残差标准差</div>
+          <div className="card-title">{lang === 'en' ? 'GBDT Pseudo-Residual Std' : 'GBDT 伪残差标准差'}</div>
           <span className="tag">η = {trace.learning_rate}</span>
         </div>
         <EChartBox option={residOption} height={205} />
@@ -226,7 +237,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">特征分裂增益重要性</div>
+          <div className="card-title">{lang === 'en' ? 'Split-Gain Feature Importance' : '特征分裂增益重要性'}</div>
         </div>
         <EChartBox option={impOption} height={275} />
       </div>
@@ -234,7 +245,7 @@ export const Unit06EnsembleViz: React.FC<{ trace: Record<string, any> }> = ({ tr
   );
 };
 
-export const Unit07SvmViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit07SvmViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const marginOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'item' },
@@ -262,10 +273,10 @@ export const Unit07SvmViz: React.FC<{ trace: Record<string, any> }> = ({ trace }
       },
       series: [
         { name: 'Decision f(x)', type: 'heatmap', data: trace.surface, silent: true },
-        { name: '良性', type: 'scatter', data: trace.benign_pts, symbolSize: 5, itemStyle: { color: '#0f766e' }, z: 4 },
-        { name: '恶性', type: 'scatter', data: trace.malignant_pts, symbolSize: 5, itemStyle: { color: '#991b1b' }, z: 4 },
+        { name: lang === 'en' ? 'Benign' : '良性', type: 'scatter', data: trace.benign_pts, symbolSize: 5, itemStyle: { color: '#0f766e' }, z: 4 },
+        { name: lang === 'en' ? 'Malignant' : '恶性', type: 'scatter', data: trace.malignant_pts, symbolSize: 5, itemStyle: { color: '#991b1b' }, z: 4 },
         {
-          name: '支持向量 (y·f(x)≤1)',
+          name: lang === 'en' ? 'Support Vectors (y·f(x)≤1)' : '支持向量 (y·f(x)≤1)',
           type: 'scatter',
           data: trace.support_vectors,
           symbolSize: 11,
@@ -274,7 +285,7 @@ export const Unit07SvmViz: React.FC<{ trace: Record<string, any> }> = ({ trace }
         },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const gramOption = useMemo<echarts.EChartsCoreOption>(() => {
@@ -307,7 +318,7 @@ export const Unit07SvmViz: React.FC<{ trace: Record<string, any> }> = ({ trace }
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">RBF 核决策边界与支持向量</div>
+          <div className="card-title">{lang === 'en' ? 'RBF Kernel Decision Boundary & Support Vectors' : 'RBF 核决策边界与支持向量'}</div>
           <span className="tag">
             C={trace.C}, γ={trace.gamma}
           </span>
@@ -317,7 +328,7 @@ export const Unit07SvmViz: React.FC<{ trace: Record<string, any> }> = ({ trace }
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">RBF 核 Gram 矩阵 (36×36)</div>
+          <div className="card-title">{lang === 'en' ? 'RBF Kernel Gram Matrix (36×36)' : 'RBF 核 Gram 矩阵 (36×36)'}</div>
         </div>
         <EChartBox option={gramOption} height={295} />
       </div>

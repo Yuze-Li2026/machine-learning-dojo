@@ -52,23 +52,23 @@ const PixelGrid8x8: React.FC<{ grid: number[][]; mode: 'grayscale' | 'diverging'
   );
 };
 
-export const Unit08PcaKmeansViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit08PcaKmeansViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const screeOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
       tooltip: { trigger: 'axis' },
       legend: { top: 0, textStyle: { fontSize: 11 } },
       grid: { top: 30, right: 48, bottom: 38, left: 46 },
-      xAxis: { type: 'category', data: trace.scree_dims, name: '主成分序号', nameLocation: 'middle', nameGap: 24 },
+      xAxis: { type: 'category', data: trace.scree_dims, name: lang === 'en' ? 'Component' : '主成分序号', nameLocation: 'middle', nameGap: 24 },
       yAxis: [
-        { type: 'value', name: '单维方差 %' },
-        { type: 'value', name: '累计方差 %', min: 0, max: 100 },
+        { type: 'value', name: lang === 'en' ? 'Var %' : '单维方差 %' },
+        { type: 'value', name: lang === 'en' ? 'Cum %' : '累计方差 %', min: 0, max: 100 },
       ],
       series: [
-        { name: '单维解释方差 (%)', type: 'bar', data: trace.scree_var, itemStyle: { color: '#60a5fa' } },
-        { name: '累计解释方差 (%)', type: 'line', yAxisIndex: 1, data: trace.scree_cum, showSymbol: false, lineStyle: { color: '#c2410c', width: 2.5 } },
+        { name: lang === 'en' ? 'Explained Variance (%)' : '单维解释方差 (%)', type: 'bar', data: trace.scree_var, itemStyle: { color: '#60a5fa' } },
+        { name: lang === 'en' ? 'Cumulative Variance (%)' : '累计解释方差 (%)', type: 'line', yAxisIndex: 1, data: trace.scree_cum, showSymbol: false, lineStyle: { color: '#c2410c', width: 2.5 } },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const clusterOption = useMemo<echarts.EChartsCoreOption>(() => {
@@ -109,7 +109,7 @@ export const Unit08PcaKmeansViz: React.FC<{ trace: Record<string, any> }> = ({ t
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">前 8 主成分 (Eigen-Digits)</div>
+          <div className="card-title">{lang === 'en' ? 'Top 8 Principal Components (Eigen-Digits)' : '前 8 主成分 (Eigen-Digits)'}</div>
         </div>
         <div className="pixel-gallery">
           {(trace.eigen_digits as any[]).map((ed) => (
@@ -125,7 +125,7 @@ export const Unit08PcaKmeansViz: React.FC<{ trace: Record<string, any> }> = ({ t
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">PCA 低秩重构 (k = {trace.n_components})</div>
+          <div className="card-title">{lang === 'en' ? `PCA Low-Rank Reconstruction (k = ${trace.n_components})` : `PCA 低秩重构 (k = ${trace.n_components})`}</div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10 }}>
           {(trace.reconstructions as any[]).map((rec) => (
@@ -150,14 +150,14 @@ export const Unit08PcaKmeansViz: React.FC<{ trace: Record<string, any> }> = ({ t
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">方差解释率 (Scree Plot)</div>
+          <div className="card-title">{lang === 'en' ? 'Explained Variance (Scree Plot)' : '方差解释率 (Scree Plot)'}</div>
         </div>
         <EChartBox option={screeOption} height={220} />
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">PCA 投影与 K-Means++ 质心轨迹</div>
+          <div className="card-title">{lang === 'en' ? 'PCA Projection & K-Means++ Centroid Drift' : 'PCA 投影与 K-Means++ 质心轨迹'}</div>
         </div>
         <EChartBox option={clusterOption} height={270} />
       </div>
@@ -165,7 +165,7 @@ export const Unit08PcaKmeansViz: React.FC<{ trace: Record<string, any> }> = ({ t
   );
 };
 
-export const Unit09NeuralViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit09NeuralViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   // Deterministic layered DAG layout for the real Value.backward() computation graph
   const dagLayout = useMemo(() => {
     const dag = trace.dag as { nodes: Array<{ id: string; label: string; op: string; data: number; grad: number }>; edges: Array<{ source: string; target: string }> } | null;
@@ -239,7 +239,7 @@ export const Unit09NeuralViz: React.FC<{ trace: Record<string, any> }> = ({ trac
       {dagLayout && (
         <div className="card">
           <div className="card-header">
-            <div className="card-title">Autograd 计算图 (val / grad)</div>
+            <div className="card-title">{lang === 'en' ? 'Autograd Computation Graph (val / grad)' : 'Autograd 计算图 (val / grad)'}</div>
           </div>
           <div style={{ overflowX: 'auto' }}>
             <svg width={dagLayout.width} height={dagLayout.height} style={{ display: 'block' }}>
@@ -298,7 +298,7 @@ export const Unit09NeuralViz: React.FC<{ trace: Record<string, any> }> = ({ trac
         <>
           <div className="card">
             <div className="card-header">
-              <div className="card-title">MLP 损失与梯度范数</div>
+              <div className="card-title">{lang === 'en' ? 'MLP Loss & Gradient Norms' : 'MLP 损失与梯度范数'}</div>
               <span className="tag">H={trace.hidden_dim}, lr={trace.lr}</span>
             </div>
             <EChartBox option={trainingOption} height={225} />
@@ -306,7 +306,7 @@ export const Unit09NeuralViz: React.FC<{ trace: Record<string, any> }> = ({ trac
 
           <div className="card">
             <div className="card-header">
-              <div className="card-title">隐藏层权重矩阵 W₁ (8×8)</div>
+              <div className="card-title">{lang === 'en' ? 'Hidden Layer Weights W₁ (8×8)' : '隐藏层权重矩阵 W₁ (8×8)'}</div>
             </div>
             <div className="pixel-gallery">
               {(trace.filters as any[]).map((f) => (
@@ -322,7 +322,7 @@ export const Unit09NeuralViz: React.FC<{ trace: Record<string, any> }> = ({ trac
 
           <div className="card">
             <div className="card-header">
-              <div className="card-title">测试集预测抽检</div>
+              <div className="card-title">{lang === 'en' ? 'Test Set Sample Predictions' : '测试集预测抽检'}</div>
             </div>
             <div className="pixel-gallery">
               {(trace.sample_predictions as any[]).map((s) => (
@@ -349,7 +349,7 @@ export const Unit09NeuralViz: React.FC<{ trace: Record<string, any> }> = ({ trac
   );
 };
 
-export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ trace }) => {
+export const Unit12AttentionViz: React.FC<{ trace: Record<string, any>; lang: 'zh' | 'en' }> = ({ trace, lang }) => {
   const [selectedHead, setSelectedHead] = useState(0);
   const head = (trace.heads as any[])[selectedHead] ?? trace.heads[0];
 
@@ -387,11 +387,11 @@ export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ t
       xAxis: { type: 'category', data: (trace.dims as number[]).map((d) => `d_k=${d}`), name: 'Head Dimension d_k', nameLocation: 'middle', nameGap: 25 },
       yAxis: { type: 'value', name: 'Attention Entropy (bits)', min: 0 },
       series: [
-        { name: '开启 1/√d_k 缩放 (稳定)', type: 'line', data: trace.ent_scaled, lineStyle: { color: '#0f766e', width: 2.5 }, itemStyle: { color: '#0f766e' } },
-        { name: '关闭缩放 (Softmax 熵坍缩)', type: 'line', data: trace.ent_unscaled, lineStyle: { color: '#c2410c', width: 2.5 }, itemStyle: { color: '#c2410c' } },
+        { name: lang === 'en' ? '1/√d_k Scaled (Stable)' : '开启 1/√d_k 缩放 (稳定)', type: 'line', data: trace.ent_scaled, lineStyle: { color: '#0f766e', width: 2.5 }, itemStyle: { color: '#0f766e' } },
+        { name: lang === 'en' ? 'Unscaled (Entropy Collapse)' : '关闭缩放 (Softmax 熵坍缩)', type: 'line', data: trace.ent_unscaled, lineStyle: { color: '#c2410c', width: 2.5 }, itemStyle: { color: '#c2410c' } },
       ],
     }),
-    [trace]
+    [trace, lang]
   );
 
   const depthOption = useMemo<echarts.EChartsCoreOption | null>(() => {
@@ -403,11 +403,11 @@ export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ t
       xAxis: { type: 'category', data: trace.depth_layers, name: 'Transformer Depth (L0 → L8)', nameLocation: 'middle', nameGap: 24 },
       yAxis: { type: 'value', name: 'Token RMS Norm', scale: true },
       series: [
-        { name: 'Pre-LN (现代 LLM · 残差主干通畅)', type: 'line', data: trace.pre_ln_rms, lineStyle: { color: '#0f766e', width: 2.5 } },
-        { name: 'Post-LN (原始 2017 · 每层强制重置)', type: 'line', data: trace.post_ln_rms, lineStyle: { color: '#1d4ed8', width: 2.2, type: 'dashed' } },
+        { name: lang === 'en' ? 'Pre-LN (Modern LLM · Clean Residual)' : 'Pre-LN (现代 LLM · 残差主干通畅)', type: 'line', data: trace.pre_ln_rms, lineStyle: { color: '#0f766e', width: 2.5 } },
+        { name: lang === 'en' ? 'Post-LN (2017 · Per-Layer Reset)' : 'Post-LN (原始 2017 · 每层强制重置)', type: 'line', data: trace.post_ln_rms, lineStyle: { color: '#1d4ed8', width: 2.2, type: 'dashed' } },
       ],
     };
-  }, [trace]);
+  }, [trace, lang]);
 
   const peOption = useMemo<echarts.EChartsCoreOption>(
     () => ({
@@ -430,7 +430,7 @@ export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ t
     <>
       <div className="card">
         <div className="card-header">
-          <div className="card-title">多头注意力权重 (Digit {trace.sample_digit})</div>
+          <div className="card-title">{lang === 'en' ? `Multi-Head Attention Weights (Digit ${trace.sample_digit})` : `多头注意力权重 (Digit ${trace.sample_digit})`}</div>
           <div className="seg-group">
             {(trace.heads as any[]).map((h, i) => (
               <button
@@ -457,7 +457,7 @@ export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ t
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">1/√d_k 缩放与注意力熵 (Vaswani et al., 2017)</div>
+          <div className="card-title">{lang === 'en' ? '1/√d_k Scaling & Attention Entropy (Vaswani et al., 2017)' : '1/√d_k 缩放与注意力熵 (Vaswani et al., 2017)'}</div>
         </div>
         <EChartBox option={entropyOption} height={225} />
       </div>
@@ -465,7 +465,7 @@ export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ t
       {depthOption && (
         <div className="card">
           <div className="card-header">
-            <div className="card-title">8 层残差流范数：Pre-LN vs. Post-LN</div>
+            <div className="card-title">{lang === 'en' ? '8-Layer Residual Norm: Pre-LN vs. Post-LN' : '8 层残差流范数：Pre-LN vs. Post-LN'}</div>
           </div>
           <EChartBox option={depthOption} height={215} />
         </div>
@@ -473,7 +473,7 @@ export const Unit12AttentionViz: React.FC<{ trace: Record<string, any> }> = ({ t
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">正弦位置编码 PE(pos, i)</div>
+          <div className="card-title">{lang === 'en' ? 'Sinusoidal Positional Encoding PE(pos, i)' : '正弦位置编码 PE(pos, i)'}</div>
         </div>
         <EChartBox option={peOption} height={215} />
       </div>
