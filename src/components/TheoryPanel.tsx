@@ -89,7 +89,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
           <div className="section-heading">
             <h2>
               <span className="section-num">02</span>
-              基准数据集与探索性分析
+              {lang === 'en' ? 'Benchmark Dataset & EDA' : '基准数据集与探索性分析'}
             </h2>
             <span className="section-note">{dataset.license}</span>
           </div>
@@ -112,7 +112,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
             <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
               {dataset.target_description}
             </div>
-            <DatasetEdaPanel dataset={dataset} />
+            <DatasetEdaPanel dataset={dataset} lang={lang} />
           </div>
         </section>
       )}
@@ -122,7 +122,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         <div className="section-heading">
           <h2>
             <span className="section-num">03</span>
-            一手参考文献
+            {lang === 'en' ? 'Primary References' : '一手参考文献'}
           </h2>
           <span className="section-note">{unit.primary_readings.length} citations</span>
         </div>
@@ -152,7 +152,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
                 </div>
                 <div className="ref-links">
                   <a href={src.url} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                    原文 <ExternalLink size={11} />
+                    {lang === 'en' ? 'Source' : '原文'} <ExternalLink size={11} />
                   </a>
                   {src.pdf_url && (
                     <a href={src.pdf_url} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
@@ -161,7 +161,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
                   )}
                   {src.repo_url && (
                     <a href={src.repo_url} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                      源码 <ExternalLink size={11} />
+                      {lang === 'en' ? 'Code' : '源码'} <ExternalLink size={11} />
                     </a>
                   )}
                   {src.doi && <span style={{ fontFamily: 'var(--font-mono)' }}>doi:{src.doi}</span>}
@@ -179,7 +179,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         <div className="section-heading">
           <h2>
             <span className="section-num">04</span>
-            核心数学公式
+            {lang === 'en' ? 'Canonical Equations' : '核心数学公式'}
           </h2>
           <span className="section-note">Eq. (1)–({unit.canonical_equations.length})</span>
         </div>
@@ -202,7 +202,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         <div className="section-heading">
           <h2>
             <span className="section-num">05</span>
-            推导要点
+            {lang === 'en' ? 'Derivation Outline' : '推导要点'}
           </h2>
         </div>
         <ol className="prose-list">
@@ -219,7 +219,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         <div className="section-heading">
           <h2>
             <span className="section-num">06</span>
-            复杂度与数值边界
+            {lang === 'en' ? 'Complexity & Numerical Stability' : '复杂度与数值边界'}
           </h2>
         </div>
         <div className="spec-grid">
@@ -253,7 +253,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         <div className="section-heading">
           <h2>
             <span className="section-num">07</span>
-            概念自检
+            {lang === 'en' ? 'Concept Checkpoints' : '概念自检'}
           </h2>
         </div>
         {unit.reading_checkpoints.map((cp, idx) => {
@@ -275,7 +275,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
         <div className="section-heading">
           <h2>
             <span className="section-num">08</span>
-            实现要求与消融问题
+            {lang === 'en' ? 'Implementation & Ablations' : '实现要求与消融问题'}
           </h2>
         </div>
         <ol className="prose-list">
@@ -307,11 +307,11 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
             onClick={() => prevUnit && onSelectUnit(prevUnit.id)}
           >
             <ArrowLeft size={13} />
-            {prevUnit ? `Unit ${String(prevUnit.order).padStart(2, '0')}` : '起始单元'}
+            {prevUnit ? `Unit ${String(prevUnit.order).padStart(2, '0')}` : lang === 'en' ? 'First Unit' : '起始单元'}
           </button>
 
           <button type="button" className="btn btn-primary" onClick={onStartCoding}>
-            <Code2 size={13} /> 进入代码实现
+            <Code2 size={13} /> {lang === 'en' ? 'Open Code Lab' : '进入代码实现'}
           </button>
 
           <button
@@ -320,7 +320,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
             disabled={!nextUnit}
             onClick={() => nextUnit && onSelectUnit(nextUnit.id)}
           >
-            {nextUnit ? `Unit ${String(nextUnit.order).padStart(2, '0')}` : '全部单元完'}
+            {nextUnit ? `Unit ${String(nextUnit.order).padStart(2, '0')}` : lang === 'en' ? 'All Units Complete' : '全部单元完'}
             <ArrowRight size={13} />
           </button>
         </div>

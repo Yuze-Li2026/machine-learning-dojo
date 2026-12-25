@@ -5,9 +5,10 @@ import { EChartBox } from './EChartBox';
 
 interface DatasetEdaPanelProps {
   dataset: DatasetEntry;
+  lang: 'zh' | 'en';
 }
 
-export const DatasetEdaPanel: React.FC<DatasetEdaPanelProps> = ({ dataset }) => {
+export const DatasetEdaPanel: React.FC<DatasetEdaPanelProps> = ({ dataset, lang }) => {
   const [view, setView] = useState<'preview' | 'stats' | 'corr'>('preview');
   const eda = dataset.eda;
 
@@ -65,7 +66,7 @@ export const DatasetEdaPanel: React.FC<DatasetEdaPanelProps> = ({ dataset }) => 
             className={`seg-btn ${view === 'preview' ? 'active' : ''}`}
             onClick={() => setView('preview')}
           >
-            样本预览
+            {lang === 'en' ? 'Sample Preview' : '样本预览'}
           </button>
           {eda && (
             <>
@@ -74,14 +75,14 @@ export const DatasetEdaPanel: React.FC<DatasetEdaPanelProps> = ({ dataset }) => 
                 className={`seg-btn ${view === 'stats' ? 'active' : ''}`}
                 onClick={() => setView('stats')}
               >
-                特征统计
+                {lang === 'en' ? 'Feature Stats' : '特征统计'}
               </button>
               <button
                 type="button"
                 className={`seg-btn ${view === 'corr' ? 'active' : ''}`}
                 onClick={() => setView('corr')}
               >
-                相关性矩阵
+                {lang === 'en' ? 'Correlation' : '相关性矩阵'}
               </button>
             </>
           )}

@@ -253,7 +253,7 @@ export default function App() {
   if (bootError) {
     return (
       <div style={{ padding: 40, maxWidth: 640, margin: '40px auto' }}>
-        <h2 style={{ marginTop: 0, color: 'var(--vermilion)' }}>初始化失败</h2>
+        <h2 style={{ marginTop: 0, color: 'var(--vermilion)' }}>{lang === 'en' ? 'Initialization Failed' : '初始化失败'}</h2>
         <p style={{ fontSize: 13.5, lineHeight: 1.6 }}>{bootError}</p>
       </div>
     );
@@ -262,7 +262,7 @@ export default function App() {
   if (!bundle || !unit) {
     return (
       <div style={{ display: 'grid', placeItems: 'center', height: '100vh', color: 'var(--ink-muted)', fontSize: 13 }}>
-        加载中...
+        {lang === 'en' ? 'Loading workbench…' : '加载中...'}
       </div>
     );
   }
@@ -282,7 +282,7 @@ export default function App() {
             type="button"
             className="top-icon-btn"
             onClick={() => setSidebarOpen((v) => !v)}
-            title="折叠目录"
+            title={lang === 'en' ? 'Toggle sidebar' : '折叠目录'}
           >
             {sidebarOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
           </button>
@@ -440,10 +440,10 @@ export default function App() {
         </section>
       </main>
 
-      {showProvenance && <ProvenanceModal bundle={bundle} onClose={() => setShowProvenance(false)} />}
+      {showProvenance && <ProvenanceModal bundle={bundle} lang={lang} onClose={() => setShowProvenance(false)} />}
       {showDiff && (
         <CodeDiffModal
-          unitTitle={unit.title}
+          unitTitle={lang === 'en' ? unit.title_en : unit.title}
           userCode={currentCode}
           referenceCode={unit.reference_code}
           onClose={() => setShowDiff(false)}

@@ -4,17 +4,18 @@ import type { CurriculumBundle } from '../types/dojo';
 
 interface ProvenanceModalProps {
   bundle: CurriculumBundle;
+  lang: 'zh' | 'en';
   onClose: () => void;
 }
 
-export const ProvenanceModal: React.FC<ProvenanceModalProps> = ({ bundle, onClose }) => {
+export const ProvenanceModal: React.FC<ProvenanceModalProps> = ({ bundle, lang, onClose }) => {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <div>
             <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: 15.5 }}>
-              文献与数据集溯源清单
+              {lang === 'en' ? 'Primary Sources & Dataset Provenance' : '文献与数据集溯源清单'}
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
               {bundle.datasets.length} datasets · {bundle.provenance.sources.length} references · {bundle.audit.checks_passed} checks passed
@@ -29,7 +30,7 @@ export const ProvenanceModal: React.FC<ProvenanceModalProps> = ({ bundle, onClos
           <div className="section-heading">
             <h2>
               <span className="section-num">01</span>
-              基准数据集 (SHA-256)
+              {lang === 'en' ? 'Benchmark Datasets (SHA-256)' : '基准数据集 (SHA-256)'}
             </h2>
           </div>
           <div className="data-table-wrap" style={{ marginBottom: 24 }}>
@@ -60,7 +61,7 @@ export const ProvenanceModal: React.FC<ProvenanceModalProps> = ({ bundle, onClos
           <div className="section-heading">
             <h2>
               <span className="section-num">02</span>
-              一手参考文献 ({bundle.provenance.sources.length})
+              {lang === 'en' ? `Primary References (${bundle.provenance.sources.length})` : `一手参考文献 (${bundle.provenance.sources.length})`}
             </h2>
           </div>
           {bundle.provenance.sources.map((s, idx) => (

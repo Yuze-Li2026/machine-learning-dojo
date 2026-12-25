@@ -168,7 +168,11 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
 
         {!result ? (
           <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-            按 <code className="inline-code">Ctrl/Cmd + Enter</code> 或点击「运行」执行测试。
+            {lang === 'en' ? (
+              <>Press <code className="inline-code">Ctrl/Cmd + Enter</code> or click Run to execute tests.</>
+            ) : (
+              <>按 <code className="inline-code">Ctrl/Cmd + Enter</code> 或点击「运行」执行测试。</>
+            )}
           </div>
         ) : (
           <>
