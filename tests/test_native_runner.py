@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import threading
 import unittest
+from unittest.mock import patch
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -78,8 +80,10 @@ class TestNativeRunnerHTTP(unittest.TestCase):
         # Append instead of prepend, preserving any future imports and module docstring.
         code = (Path(harness.find_unit_dir(unit)) / "reference.py").read_text(encoding="utf-8")
         code += "\nimport os as _os\nassert 'DOJO_SESSION_TOKEN' not in _os.environ\n"
-        status, _, result = self.request(headers=self.authorized_headers(),
-                                          body=json.dumps({"unit_id": unit, "code": code, "params": {}}))
+        # Reproduce Windows' non-UTF-8 locale while verifying the actual HTTP + subprocess route.
+        with patch.dict(os.environ, {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}):
+            status, _, result = self.request(headers=self.authorized_headers(),
+                                              body=json.dumps({"unit_id": unit, "code": code, "params": {}}, ensure_ascii=False))
         self.assertEqual(status, 200)
         self.assertTrue(result["passed"], result)
         self.assertIsNotNone(result["trace"])
