@@ -40,21 +40,14 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
   return (
     <div className="pane-scroll">
       <header className="doc-header">
-        <div className="doc-kicker-row">
-          <div className="doc-kicker">
-            <span>UNIT {String(unit.order).padStart(2, '0')}</span>
-            <span>·</span>
-            <span>{unit.difficulty}</span>
-            <span>·</span>
-            <span>{unit.estimated_minutes} MIN</span>
-          </div>
-          <span className="doc-domain">{unit.business_scenario.domain}</span>
-        </div>
-        <h1 className="doc-h1">{lang === 'en' ? unit.title_en : unit.title}</h1>
-        <div className="doc-en-title">{lang === 'en' ? unit.title : unit.title_en}</div>
+        <div className="doc-kicker">{lang === 'en' ? 'Learning objectives' : '学习目标'}</div>
+        <h2 className="doc-h1">{lang === 'en' ? 'What you will implement' : '本单元的实现目标'}</h2>
         <p className="doc-lead">
           <RichText text={unit.subtitle} />
         </p>
+        <ol className="objective-list">
+          {unit.implementation_tasks.map((task, index) => <li key={index}><RichText text={task}/></li>)}
+        </ol>
         <div className="doc-meta-strip">
           <div>
             <strong>{lang === 'en' ? 'Prerequisites' : '前置知识'}</strong>
@@ -78,7 +71,7 @@ export const TheoryPanel: React.FC<TheoryPanelProps> = ({
           <RichText text={unit.business_scenario.decision_impact} />
         </p>
         <div className="editorial-inset">
-          <div className="editorial-inset-label">Acceptance Criteria</div>
+          <div className="editorial-inset-label">{lang === 'en' ? 'Acceptance criteria' : '验收标准'}</div>
           <RichText text={unit.business_scenario.evaluation_focus} />
         </div>
       </section>

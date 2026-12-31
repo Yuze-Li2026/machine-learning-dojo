@@ -61,10 +61,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const pct = units.length > 0 ? Math.round((passedUnits.size / units.length) * 100) : 0;
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" aria-label={lang === 'en' ? 'Curriculum' : '课程目录'}>
       <div className="sidebar-header">
+        <div className="sidebar-kicker">{lang === 'en' ? 'COURSE LIBRARY' : '课程目录'}</div>
+        <div className="sidebar-title">{lang === 'en' ? 'Learning path' : '学习路线'}</div>
         <div className="progress-row">
-          <span>{lang === 'en' ? 'Curriculum' : '课程进度'}</span>
+          <span>{lang === 'en' ? 'Draft passes' : '草稿测试通过'}</span>
           <span className="progress-count">
             {passedUnits.size} / {units.length}
           </span>
@@ -79,6 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               className={`filter-chip ${filter === f ? 'active' : ''}`}
               onClick={() => setFilter(f)}
+              aria-pressed={filter === f}
             >
               {filterLabels[f]}
             </button>
@@ -87,6 +90,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <div className="sidebar-scroll">
+        {grouped.length === 0 && <p className="empty-filter">{lang === 'en' ? 'No units at this level.' : '此难度暂无单元。'}</p>}
         {grouped.map(([stageKey, group]) => (
           <div key={stageKey} className="stage-group">
             <div className="stage-header">
@@ -102,6 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   type="button"
                   className={`unit-item ${isActive ? 'active' : ''} ${isPassed ? 'passed' : ''}`}
                   onClick={() => onSelectUnit(u.id)}
+                  aria-current={isActive ? 'page' : undefined}
                 >
                   <span className="unit-num">
                     {isPassed ? <Check size={12} strokeWidth={2.6} /> : String(u.order).padStart(2, '0')}
@@ -112,6 +117,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </div>
         ))}
+      </div>
+      <div className="sidebar-footer">
+        <span>{lang === 'en' ? 'Read. Implement. Verify.' : '阅读 · 实现 · 验证'}</span>
+        <small>{lang === 'en' ? 'Reference runs do not add draft passes.' : '参考运行不计入草稿通过记录。'}</small>
       </div>
     </aside>
   );
