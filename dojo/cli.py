@@ -142,7 +142,7 @@ def cmd_verify_provenance(_args: argparse.Namespace) -> int:
     for warn in report.warnings:
         print(f"  [WARN]  {warn}")
     if report.ok:
-        print("  [OK] All sources, dataset SHA-256 digests, and unit citations verified.")
+        print("  [OK] Registry metadata, local dataset SHA-256 digests, and unit citation references checked.\n  Source contents, legal permissions, and claims still require independent review.")
     print()
     return 0 if report.ok else 1
 

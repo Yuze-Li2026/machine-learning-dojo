@@ -1,11 +1,11 @@
 """
-Automated Provenance & Integrity Auditor for Machine Learning Dojo.
+Automated local metadata & integrity checks for Machine Learning Dojo.
 
 Enforces CONTENT_POLICY.md mechanically:
 1. Validates `registry/provenance.json` schema and uniqueness.
 2. Verifies SHA-256 cryptographic checksums for every dataset in `datasets/MANIFEST.json`.
 3. Audits every unit under `dojo/units/` ensuring all citations, formulas, and datasets
-   trace back to verified primary sources and unmodified public files.
+   refer to registered sources and locally hashed dataset files.\nThese checks do not verify source contents, license validity, or upstream authenticity.
 """
 from __future__ import annotations
 
@@ -149,14 +149,14 @@ def verify_all(root: Path = PROJECT_ROOT) -> AuditReport:
 
         # Validate dataset provenance reference
         ds_id = meta.get("dataset_id")
-        if ds_id is not None and ds_id not in dataset_ids:
+        if ds_id not in dataset_ids:
             report.fail(f"Unit '{uid}' references unknown dataset_id '{ds_id}'.")
 
         # Validate every reading source reference (including >= 2 open-access freely readable sources!)
         readings = meta.get("primary_readings", [])
         if len(readings) < 2:
             report.fail(f"Unit '{uid}' must cite at least 2 primary authoritative sources.")
-        open_count = 0
+        open_ids: Set[str] = set()
         src_by_id = {s["id"]: s for s in prov_data.get("sources", [])}
         for r in readings:
             sid = r.get("source_id")
@@ -165,11 +165,11 @@ def verify_all(root: Path = PROJECT_ROOT) -> AuditReport:
             else:
                 lic = str(src_by_id[sid].get("license", "")).lower()
                 if any(tok in lic for tok in ("free", "open", "cc by", "mit", "bsd", "public domain", "arxiv", "jmlr")):
-                    open_count += 1
+                    open_ids.add(sid)
             if not r.get("section"):
                 report.fail(f"Unit '{uid}' reading for '{sid}' must specify exact section/chapter anchor.")
-        if open_count < 2:
-            report.fail(f"Unit '{uid}' must include at least 2 freely open-access primary sources (found {open_count}).")
+        if len(open_ids) < 2:
+            report.fail(f"Unit '{uid}' must include at least 2 freely open-access primary sources (found {len(open_ids)} distinct declared sources).")
 
         # Validate every canonical equation citation
         for eq in meta.get("canonical_equations", []):

@@ -51,7 +51,7 @@ class DojoEngineClient {
           if (info?.status === 'ok') {
             this.localAvailable = true;
             this.mode = 'local';
-            this.localInfo = `Python ${info.python} · NumPy ${info.numpy}`;
+            this.localInfo = `Python ${info.python} · NumPy ${info.numpy} · trusted code only`;
             const curRes = await fetch(LOCAL_CURRICULUM_URL);
             const bundle: CurriculumBundle = await curRes.json();
             const status: EngineStatus = {

@@ -3,7 +3,7 @@
 > **Standing on the shoulders of giants.**  
 > [English](README.md) · **简体中文** · [在线免安装工作台 (GitHub Pages)](https://yuze-li2026.github.io/machine-learning-dojo/)
 
-面向具备基础数学与编程能力学习者的开源机器学习实操工作台：以 **39 项经典论文与权威教材**为理论源头，在 **6 组全量真实公开基准数据集**上用纯 Python / NumPy 手写 **15 个核心算法模块**，并基于开源可视化组件实时渲染模型内部计算过程。
+面向具备基础数学与编程能力学习者的开源机器学习实操工作台：以 **39 项经典论文与权威教材**为理论源头，在 **6 组真实公开基准数据源**上用纯 Python / NumPy 手写 **15 个核心算法模块**，并基于开源可视化组件实时渲染模型内部计算过程。
 
 [![Live Demo](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages%20(Pyodide)-0f766e.svg)](https://yuze-li2026.github.io/machine-learning-dojo/)
 [![CI](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml)
@@ -32,14 +32,14 @@ https://yuze-li2026.github.io/machine-learning-dojo/
 ## 核心原则与架构 (Design Principles)
 
 1. **一手权威溯源与自动化门禁（`verify-provenance` / `check-links`）**
-   - 不内置 AI 撰写的伪教材文本。全部 **39 项**经典论文、权威开源教材与开源参考实现登记在 [`registry/provenance.json`](registry/provenance.json)，自动化门禁强制要求每个任务单元至少包含 **2 篇免费开放获取（Open-Access）一手文献**，并可通过 `python dojo.py check-links` 巡检外链可达性。
-   - 全部 **6 组真实公开数据集**（7 个未经修改的原始文件，全量加载、零合成数据）登记在 [`datasets/MANIFEST.json`](datasets/MANIFEST.json) 并附带 **SHA-256** 完整性校验。详见 [`CONTENT_POLICY.md`](CONTENT_POLICY.md)。
+   - 不内置 AI 撰写的伪教材文本。全部 **39 项**经典论文、权威开源教材与开源参考实现登记在 [`registry/provenance.json`](registry/provenance.json)，自动化检查各单元至少声明两条开放获取来源，验证登记结构与引用关系；`python dojo.py check-links` 单独巡检外链可达性。自动化检查无法确认文献内容与推导正确性，也不能独立证明上游数据来源真实性。
+   - 全部 **6 组真实公开数据集**（7 个来自登记上游的文件，模型可能使用划分或子集）登记在 [`datasets/MANIFEST.json`](datasets/MANIFEST.json) 并附带 **SHA-256** 完整性校验。详见 [`CONTENT_POLICY.md`](CONTENT_POLICY.md)。
 2. **递进式单元结构**
    - 每个任务单元包含：真实业务背景、交互式数据集探索分析（EDA 统计与 Pearson 相关性热力图）、一手参考文献章节锚点、KaTeX 核心公式、推导要点、复杂度与数值边界、概念自检、自动化数学校验（中心差分梯度检查、KKT 最优性、EM 单调性、Shapley 效率公理等）以及消融研究问题。
 3. **基于真实计算轨迹的开源可视化**
    - 依托 **Apache ECharts**、**KaTeX** 与 **SVG DAG**，15 套图表直接读取学习者 Python / NumPy 代码在真实数据集上输出的张量、梯度、树结构与概率分布，并配套实验参数记录表（支持导出 Markdown 报告）、逐行代码 Diff 对比与浅色/深色双主题。
 4. **双执行引擎与终端 CLI**
-   - **本地子进程沙箱（`npm run dev` / `start-dojo.bat` / `start-dojo.sh`）**：独立子进程执行、25 秒超时保护、原生 NumPy 计算。
+   - **本地可信代码子进程（`npm run dev` / `start-dojo.bat` / `start-dojo.sh`）**：独立子进程执行、25 秒超时保护、原生 NumPy 计算；不是操作系统安全沙箱。
    - **零安装静态 Web 模式（GitHub Pages）**：在无本地后端时自动切换至浏览器 **Pyodide WebAssembly** Worker 运行同一套 Python / NumPy 评测框架与原始数据集。
    - **Rustlings 风格终端 CLI（`dojo.py`）** 与 **自动化回归及变异测试套件（`tests/test_dojo_suite.py`）**。
 
@@ -47,7 +47,7 @@ https://yuze-li2026.github.io/machine-learning-dojo/
 
 ## 六阶段递进式课程体系 (6 Stages · 15 Progressive Units)
 
-| # | 阶段 | 任务单元 | 真实公开数据集（全量） | 核心一手权威出处 | 内部计算可视化 |
+| # | 阶段 | 任务单元 | 公开数据集（登记范围） | 核心一手权威出处 | 内部计算可视化 |
 |---|---|---|---|---|---|
 | 01 | Stage I | **线性回归、特征尺度与梯度下降** | Efron Diabetes (`n=442`) | CS229 §1, ISLP Ch.3, MML §9.2, Distill (Goh 2017) | 2D 损失等高面 + GD 轨迹 + 条件数对比 |
 | 02 | Stage I | **正则化与坐标下降（Ridge & Lasso）** | Efron Diabetes (`n=442`) | Hoerl & Kennard (1970), Tibshirani (1996), Efron (2004), ESL §3.4, ISLP §6.2 | 复现 Efron Fig.1 系数路径 + 5 折 CV 曲线 |
@@ -67,21 +67,28 @@ https://yuze-li2026.github.io/machine-learning-dojo/
 
 ---
 
+## 学习方式
+
+阅读[学习指南](docs/LEARNING_GUIDE.md)，按数学先修知识选择单元，用原文阅读、独立实现、运行评测与对照实验完成闭环。参考实现与测试通过仅代表工具的验证，不代表个人掌握或科研成果。本仓库工具与文档可能包含 AI 辅助编写内容；理论以所引用的原始资料为准，结论以自己的实际实验为准。
+
+## 数据范围
+
+数据登记表记录具体下载文件。Digits 为 scikit-learn 打包的 1,797 样本子集，不是 UCI 完整训练与测试集；乳腺癌数据加载时重编码标签，使恶性为正类；Shakespeare 加载器提供最多 40,000 个 16 字符窗口及原文本。各单元可能对数据划分或抽样，应记录实际实验范围。医疗相关例子仅供教学，不能作为临床决策依据。
+
 ## Quick Start
 
 ### 环境要求
-- **Python >= 3.9** + **NumPy**（仅此一项 Python 依赖）
-- **Node.js >= 20**（用于 Web 工作台）
+- CI 基准环境：**Python 3.11** + **NumPy**（仅此一项 Python 依赖），以及 **Node.js 22**。其他环境未覆盖完整 CI。
 
 ### 方式一：本地交互式 Web 工作台（推荐）
 
 ```bash
-pip install -r requirements.txt
-npm install
+python -m pip install -r requirements.txt
+npm ci
 npm run dev
 ```
 
-随后浏览器打开 `http://localhost:5173`。Windows 用户也可直接双击 `start-dojo.bat`，macOS / Linux 用户可执行 `./start-dojo.sh`。
+随后浏览器打开 `http://localhost:5173`。本地模式与 CLI 会以当前用户权限执行 Python，请仅运行可信代码，勿将原生执行服务暴露给其他机器，也不要用于评测陌生人的提交。在线浏览器模式不需要本地执行服务。Windows 用户也可直接双击 `start-dojo.bat`，macOS / Linux 用户可执行 `./start-dojo.sh`。
 
 ### 方式二：构建零安装静态版（GitHub Pages / Pyodide WASM）
 

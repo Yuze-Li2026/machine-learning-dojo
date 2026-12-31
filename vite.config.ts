@@ -5,11 +5,15 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   server: {
+    host: 'localhost',
     port: 5173,
+    strictPort: true,
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8765',
         changeOrigin: true,
+        // Server-side only: never expose the token via VITE_* variables or the bundle.
+        headers: { 'X-Dojo-Session': process.env.DOJO_SESSION_TOKEN ?? '' },
       },
     },
   },

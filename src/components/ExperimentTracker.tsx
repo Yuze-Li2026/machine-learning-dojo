@@ -69,7 +69,7 @@ export const ExperimentTracker: React.FC<ExperimentTrackerProps> = ({ unit, runs
                 const statusText = isRef
                   ? (lang === 'en' ? 'REF DEMO' : '参考演示')
                   : r.passed
-                    ? (lang === 'en' ? 'PASS' : '自主通过')
+                    ? (lang === 'en' ? 'PASS' : '草稿通过')
                     : (lang === 'en' ? 'FAIL' : '未通过');
                 return (
                 <tr key={r.id}>
