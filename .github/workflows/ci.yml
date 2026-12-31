@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
@@ -21,6 +24,9 @@ jobs:
 
       - name: Install Python dependencies (NumPy only)
         run: python -m pip install --upgrade pip -r requirements.txt
+
+      - name: Record resolved versions
+        run: python -m pip freeze
 
       - name: Audit provenance registry & dataset SHA-256 integrity
         run: python dojo.py verify-provenance
@@ -45,3 +51,15 @@ jobs:
 
       - name: Verify emitted static Pyodide WASM VFS bundle across all units
         run: python scripts/verify_static_bundle.py
+
+  windows-native-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip freeze
+      - run: python dojo.py verify-provenance
+      - run: python -m unittest discover -s tests -p test_native_runner.py -v
