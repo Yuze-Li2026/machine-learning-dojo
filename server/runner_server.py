@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import secrets
 import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,9 +24,12 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.sync_web_bundle import build_curriculum_payload  # noqa: E402
 
-HOST = os.environ.get("DOJO_HOST", "127.0.0.1")
+HOST = "127.0.0.1"
 PORT = int(os.environ.get("DOJO_PORT", "8765"))
 EVAL_TIMEOUT_SEC = float(os.environ.get("DOJO_EVAL_TIMEOUT", "25"))
+SESSION_TOKEN = os.environ.get("DOJO_SESSION_TOKEN", "")
+ALLOWED_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173"}
+MAX_REQUEST_BYTES = 256 * 1024
 
 
 def evaluate_in_subprocess(unit_id: str, code: str, params: dict) -> dict:
@@ -39,6 +43,8 @@ def evaluate_in_subprocess(unit_id: str, code: str, params: dict) -> dict:
             encoding="utf-8",
             cwd=str(PROJECT_ROOT),
             timeout=EVAL_TIMEOUT_SEC,
+            # Do not pass the server authentication token to evaluated learner code.
+            env={k: v for k, v in os.environ.items() if k != "DOJO_SESSION_TOKEN"},
         )
     except subprocess.TimeoutExpired:
         return {
@@ -94,9 +100,7 @@ class DojoRequestHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(raw)
 
@@ -105,7 +109,7 @@ class DojoRequestHandler(BaseHTTPRequestHandler):
         sys.stdout.flush()
 
     def do_OPTIONS(self) -> None:  # noqa: N802
-        self._send_json(200, {"ok": True})
+        self._send_json(405, {"error": "Cross-origin requests are not supported."})
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path == "/api/health":
@@ -135,8 +139,21 @@ class DojoRequestHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": f"Unknown endpoint: {self.path}"})
             return
 
+        # A subprocess timeout is NOT an OS security sandbox. Only the trusted
+        # local Vite proxy may submit learner code; never expose this service.
+        supplied = self.headers.get("X-Dojo-Session", "")
+        if (not SESSION_TOKEN or not secrets.compare_digest(SESSION_TOKEN.encode(), supplied.encode())
+                or self.headers.get("Origin") not in ALLOWED_ORIGINS):
+            self._send_json(403, {"error": "Unauthorized native evaluation request."})
+            return
+        if self.headers.get_content_type() != "application/json":
+            self._send_json(415, {"error": "Expected application/json."})
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= MAX_REQUEST_BYTES:
+                self._send_json(413, {"error": "Invalid or oversized request."})
+                return
             body = json.loads(self.rfile.read(length).decode("utf-8"))
             unit_id = str(body["unit_id"])
             code = str(body["code"])
@@ -153,8 +170,10 @@ class DojoRequestHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    if not SESSION_TOKEN:
+        raise SystemExit("Start the native engine using npm run dev (session token required).")
     server = ThreadingHTTPServer((HOST, PORT), DojoRequestHandler)
-    print(f"[runner] Machine Learning Dojo sandboxed engine listening on http://{HOST}:{PORT}")
+    print(f"[runner] Machine Learning Dojo trusted-local engine listening on http://{HOST}:{PORT}")
     print(f"[runner] Python {platform.python_version()} | NumPy {np.__version__} | Timeout {EVAL_TIMEOUT_SEC:.0f}s")
     try:
         server.serve_forever()
