@@ -393,6 +393,7 @@ export default function App() {
                 <span>{unit.estimated_minutes} {lang === 'en' ? 'min · estimated' : '分钟 · 预计'}</span>
                 <span>{unit.implementation_tasks.length} {lang === 'en' ? 'implementation tasks' : '项实现任务'}</span>
                 {currentDataset && <span>{currentDataset.instances.toLocaleString()} {lang === 'en' ? 'data rows' : '数据行'}</span>}
+                {dojoEngine.isLocalAvailable() && <span className="runtime-warning" title={lang === 'en' ? 'Local dev runs with your OS user privileges, including access to the native API. It is not a security sandbox.' : '本地开发以当前用户权限运行，并可访问原生 API，不是安全沙箱。'}>{lang === 'en' ? 'Local dev · trusted code only' : '本地开发 · 仅可信代码'}</span>}
               </div>
             </div>
             <div className="unit-overview-actions">

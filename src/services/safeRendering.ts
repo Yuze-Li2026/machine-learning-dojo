@@ -28,7 +28,7 @@ export function withCanvasTooltips<T extends Record<string, any>>(option: T): T 
   return {
     ...option,
     tooltip: Array.isArray(tooltip) ? tooltip.map(forceTooltip)
-      : tooltip == null ? { show: false, renderMode: 'richText' }
+      : tooltip == null || tooltip === false ? { show: false, renderMode: 'richText' }
       : forceTooltip(tooltip)
   };
 }

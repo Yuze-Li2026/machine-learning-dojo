@@ -241,10 +241,10 @@ export class DojoEngineClient {
       this.pending.set(requestId, { resolve, reject, timer });
       try {
         worker.postMessage({
-        type: 'evaluate',
-        requestId,
-        unitId,
-        code,
+          type: 'evaluate',
+          requestId,
+          unitId,
+          code,
           params,
         });
       } catch (err) {

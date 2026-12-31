@@ -23,6 +23,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/run_python.mjs scripts/sync_web_bundle.py && tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test:browser": "node scripts/test_browser_runtime.mjs",
     "verify": "node scripts/run_python.mjs dojo.py verify-provenance && node scripts/run_python.mjs dojo.py check-all && node scripts/run_python.mjs -m unittest discover -s tests -v"
   },
   "dependencies": {
