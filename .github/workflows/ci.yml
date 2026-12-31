@@ -49,6 +49,9 @@ jobs:
       - name: Sync web bundle, type-check TypeScript & build Vite Studio
         run: npm run build
 
+      - name: Smoke test native dev entry point and Vite proxy
+        run: node scripts/smoke_native.mjs
+
       - name: Verify emitted static Pyodide WASM VFS bundle across all units
         run: python scripts/verify_static_bundle.py
 
