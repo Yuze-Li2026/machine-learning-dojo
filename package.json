@@ -19,7 +19,7 @@
   "scripts": {
     "sync-bundle": "node scripts/run_python.mjs scripts/sync_web_bundle.py",
     "dev:web": "vite",
-    "dev:runner": "node scripts/run_python.mjs server/runner_server.py",
+    "dev:runner": "node scripts/dev.mjs",
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/run_python.mjs scripts/sync_web_bundle.py && tsc --noEmit && vite build",
     "preview": "vite preview",

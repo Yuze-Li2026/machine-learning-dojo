@@ -30,10 +30,10 @@ class TestNativeRunnerHTTP(unittest.TestCase):
         cls.thread.join()
         runner_server.SESSION_TOKEN = cls.old_token
 
-    def request(self, method="POST", *, headers=None, body=None):
+    def request(self, method="POST", *, headers=None, body=None, path="/api/evaluate"):
         conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=40)
         try:
-            conn.request(method, "/api/evaluate", body=body, headers=headers or {})
+            conn.request(method, path, body=body, headers=headers or {})
             response = conn.getresponse()
             return response.status, dict(response.getheaders()), json.loads(response.read())
         finally:
@@ -63,6 +63,40 @@ class TestNativeRunnerHTTP(unittest.TestCase):
         self.assertEqual(status, 405)
         self.assertNotIn("Access-Control-Allow-Origin", response_headers)
 
+    def test_host_and_fetch_site_validation(self):
+        for extra in ({"Host": "study.invalid:8765"}, {"Sec-Fetch-Site": "cross-site"},
+                      {"Sec-Fetch-Site": "same-site"}):
+            with self.subTest(extra=extra):
+                headers = {**self.authorized_headers(), **extra}
+                status, _, _ = self.request(headers=headers, body="{}")
+                self.assertEqual(status, 403)
+
+    def test_health_requires_gateway_token(self):
+        status, _, _ = self.request(method="GET", path="/api/health")
+        self.assertEqual(status, 403)
+        headers = {"X-Dojo-Session": "test-session-token", "Sec-Fetch-Site": "same-origin"}
+        status, _, payload = self.request(method="GET", headers=headers, path="/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["engine"], "local-python-trusted")
+
+    def test_invalid_parameter_shape_rejected(self):
+        body = json.dumps({"unit_id": "linear-regression", "code": "pass", "params": []})
+        status, _, _ = self.request(headers=self.authorized_headers(), body=body)
+        self.assertEqual(status, 400)
+
+    def test_concurrency_limit_rejects_without_starting_worker(self):
+        self.assertTrue(runner_server.EVAL_SLOTS.acquire(blocking=False))
+        self.assertTrue(runner_server.EVAL_SLOTS.acquire(blocking=False))
+        try:
+            with patch.object(runner_server, "evaluate_in_subprocess") as evaluate:
+                body = json.dumps({"unit_id": "linear-regression", "code": "pass", "params": {}})
+                status, _, _ = self.request(headers=self.authorized_headers(), body=body)
+                self.assertEqual(status, 503)
+                evaluate.assert_not_called()
+        finally:
+            runner_server.EVAL_SLOTS.release()
+            runner_server.EVAL_SLOTS.release()
+
     def test_bad_content_type_rejected(self):
         headers = self.authorized_headers()
         headers["Content-Type"] = "text/plain"
@@ -79,14 +113,15 @@ class TestNativeRunnerHTTP(unittest.TestCase):
         unit = "linear-regression"
         # Append instead of prepend, preserving any future imports and module docstring.
         code = (Path(harness.find_unit_dir(unit)) / "reference.py").read_text(encoding="utf-8")
-        code += "\nimport os as _os\nassert 'DOJO_SESSION_TOKEN' not in _os.environ\n"
+        code += "\nimport os as _os\nassert 'DOJO_SESSION_TOKEN' not in _os.environ\nprint('中文 café')\n"
         # Reproduce Windows' non-UTF-8 locale while verifying the actual HTTP + subprocess route.
         with patch.dict(os.environ, {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}):
             status, _, result = self.request(headers=self.authorized_headers(),
-                                              body=json.dumps({"unit_id": unit, "code": code, "params": {}}, ensure_ascii=False))
+                                              body=json.dumps({"unit_id": unit, "code": code, "params": {}}, ensure_ascii=False).encode("utf-8"))
         self.assertEqual(status, 200)
         self.assertTrue(result["passed"], result)
         self.assertIsNotNone(result["trace"])
+        self.assertIn("中文 café", result["stdout"])
 
 
 if __name__ == "__main__":
