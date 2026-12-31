@@ -40,6 +40,10 @@
 
 每个单元的阅读出处和具体实验控制以 `dojo.py info`、`unit.json` 及工作台为准。经典来源入口：[Stanford CS229](https://cs229.stanford.edu/)、[ISLP](https://www.statlearning.com/)、[Deep Learning](https://www.deeplearningbook.org/)、[Dive into Deep Learning](https://d2l.ai/)。阅读时注明章节，不需要把教材复制到本仓库。
 
+## 数据使用边界
+
+登记的是上游文件，不表示每次实验都使用全部样本。[数据加载器](../dojo/dataset_loader.py) 将乳腺癌打包数据重编码为恶性标签 1，将 Shakespeare 原文本映射为最多 40,000 个长度 16 的窗口。Digits 使用 scikit-learn 打包的 1,797 样本，不是 [UCI 原始训练集及测试集的总和](https://archive.ics.uci.edu/dataset/80/optical%2Brecognition%2Bof%2Bhandwritten%2Bdigits)。比较结果时必须记录实际训练、验证、测试范围；不能将教学医疗模型用于临床判断。
+
 ## 实验记录模板（空白，自己填写）
 
 - 单元与代码版本：
