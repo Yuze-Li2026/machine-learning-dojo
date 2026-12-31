@@ -27,6 +27,9 @@ export const ProvenanceModal: React.FC<ProvenanceModalProps> = ({ bundle, lang, 
         </div>
 
         <div className="modal-body">
+          <p style={{ fontSize: 13, lineHeight: 1.6 }}>
+            {lang === 'en' ? 'Local hash and registry checks establish consistency, not source accuracy or redistribution rights. Consult the original materials. This workbench may contain AI-assisted code and documentation.' : '本地散列与引用登记检查用于验证一致性，不能证明文献内容准确或具有再分发权限。请核对原始资料。工具代码和文档可能包含 AI 辅助编写内容。'}
+          </p>
           <div className="section-heading">
             <h2>
               <span className="section-num">01</span>
