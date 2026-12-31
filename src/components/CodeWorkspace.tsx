@@ -169,7 +169,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
             <span className={`run-pill ${result.source === 'reference' ? 'demo' : result.passed ? 'pass' : 'fail'}`}>
               {result.source === 'reference'
                 ? (lang === 'en' ? `REF DEMO · ${result.passed ? 'PASS' : 'FAIL'}` : `参考演示 · ${result.passed ? '通过' : '未通过'}`)
-                : (result.passed ? (lang === 'en' ? 'PASS' : '自主通过') : (lang === 'en' ? 'FAIL' : '未通过'))}{' '}
+                : (result.passed ? (lang === 'en' ? 'PASS' : '草稿通过') : (lang === 'en' ? 'FAIL' : '未通过'))}{' '}
               · {result.duration_ms.toFixed(1)} ms
             </span>
           )}
@@ -178,8 +178,8 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         {result?.source === 'reference' && (
           <div className="demo-banner">
             {lang === 'en'
-              ? 'Reference demo run — your editor draft is preserved and this run does not count toward unit mastery.'
-              : '当前为参考实现独立演示 — 已完整保留你的编辑草稿，本次运行不计入自主通过进度。'}
+              ? 'Reference demo run — your editor draft is preserved and this run does not add a draft-pass result.'
+              : '当前为参考实现独立演示 — 已完整保留你的编辑草稿，本次运行不计入草稿测试通过记录。'}
           </div>
         )}
 
