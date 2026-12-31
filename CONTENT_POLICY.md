@@ -1,9 +1,9 @@
 # Content Provenance & Zero-AI-Fabrication Policy
 
-**Machine Learning Dojo** stands strictly on the shoulders of giants. Every piece of educational, mathematical, visual, and empirical material in this software follows four non-negotiable engineering invariants.
+Machine Learning Dojo is a source-grounded learning tool, not a textbook or a record of the owner's study achievements. AI assistance may be used to organize study guides, implement software, and improve tests and documentation. Treat generated explanations as hypotheses until checked against the cited original source.
 
 ## 1. No AI-Fabricated Theory or Pseudo-Textbooks
-- This repository **never** publishes AI-written textbook chapters, unverified derivations, or invented analogies.
+- This repository should not publish invented sources, results, or unverified derivations as facts. The cited texts, rather than AI-written summaries, are the authoritative learning materials.
 - Every task unit's theory section is a **Primary Source Study Guide** consisting strictly of:
   1. Direct pointers to foundational peer-reviewed papers (verified via DOI or arXiv ID).
   2. Direct pointers to exact chapters and sections of freely accessible, author-published authoritative textbooks (Stanford CS229 Notes, ISLP, ESLII, *Mathematics for Machine Learning*, Bishop PRML, Goodfellow *Deep Learning*, *Dive into Deep Learning*).
@@ -25,4 +25,8 @@
 
 ## 4. Machine-Verifiable Provenance Gate
 - Every `unit.json` must reference valid `source_ids` defined in `registry/provenance.json` (including at least two freely open-access primary sources) and a valid `dataset_id` defined in `datasets/MANIFEST.json` — all 15 curriculum units execute on verified public benchmark datasets.
-- Contributions that introduce unverified links, missing citations, modified dataset rows, or fabricated educational claims will fail `python dojo.py verify-provenance` and cannot be merged.
+- `python dojo.py verify-provenance` verifies local file hashes, required metadata and references between registry entries and units. It does not prove a linked source exists, substantiate a mathematical claim, or independently establish upstream authenticity. `python dojo.py check-links` separately probes URLs. Human review of original sources and upstream license terms is still required for substantive changes. An accessible link is not permission to redistribute a work. Tests establish behavior for their specified cases, not that the learner has mastered the topic.
+
+## Third-party rights
+
+The root MIT license covers original repository software, not all referenced or included third-party content. Dataset-specific attribution, upstream terms and licenses are listed in `datasets/MANIFEST.json` and `THIRD_PARTY_LICENSES.md`. Free-to-read material is not automatically free to copy or redistribute. Review the actual applicable terms before adding copied or modified third-party assets; do not infer broad reuse permission from this registry alone.
