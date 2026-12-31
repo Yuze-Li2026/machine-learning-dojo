@@ -44,7 +44,8 @@ def evaluate_in_subprocess(unit_id: str, code: str, params: dict) -> dict:
             cwd=str(PROJECT_ROOT),
             timeout=EVAL_TIMEOUT_SEC,
             # Do not pass the server authentication token to evaluated learner code.
-            env={k: v for k, v in os.environ.items() if k != "DOJO_SESSION_TOKEN"},
+            env={**{k: v for k, v in os.environ.items() if k != "DOJO_SESSION_TOKEN"},
+                 "PYTHONIOENCODING": "utf-8"},
         )
     except subprocess.TimeoutExpired:
         return {
