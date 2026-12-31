@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Code2, FlaskConical, LineChart, Moon, PanelLeftClose, PanelLeftOpen, Sun, LibraryBig } from 'lucide-react';
 import type {
   CurriculumBundle,
   DatasetEntry,
@@ -53,10 +53,16 @@ export default function App() {
   });
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
   const [lang, setLang] = useState<'zh' | 'en'>(() => loadLang());
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 1040);
+  const [mobilePane, setMobilePane] = useState<'theory' | 'code' | 'viz' | 'experiments'>('theory');
   const [selectedUnitId, setSelectedUnitId] = useState<string>('linear-regression');
   const [centerTab, setCenterTab] = useState<'theory' | 'code'>('theory');
   const [rightTab, setRightTab] = useState<'viz' | 'experiments'>('viz');
+  const selectPane = useCallback((target: 'theory' | 'code' | 'viz' | 'experiments') => {
+    setMobilePane(target);
+    if (target === 'theory' || target === 'code') setCenterTab(target);
+    else setRightTab(target);
+  }, []);
   const [showProvenance, setShowProvenance] = useState(false);
   const [showDiff, setShowDiff] = useState(false);
 
@@ -69,6 +75,13 @@ export default function App() {
   const [running, setRunning] = useState(false);
 
   const debounceRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1040px)');
+    const handleBreak = (event: MediaQueryListEvent) => setSidebarOpen(!event.matches);
+    query.addEventListener('change', handleBreak);
+    return () => query.removeEventListener('change', handleBreak);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -145,6 +158,9 @@ export default function App() {
     }
     setSelectedUnitId(id);
     setRightTab('viz');
+    setCenterTab('theory');
+    setMobilePane('theory');
+    if (window.innerWidth <= 1040) setSidebarOpen(false);
   }, []);
 
   const executeUnit = useCallback(
@@ -279,7 +295,16 @@ export default function App() {
   const currentResult = resultsByUnit[unit.id] ?? null;
   const currentRuns = runsByUnit[unit.id] ?? [];
   const currentDataset = unit.dataset_id ? datasetMap[unit.dataset_id] : undefined;
-  const engineShort = engineStatus.mode === 'local' ? (engineStatus.detail || 'Local Python') : 'Pyodide WASM';
+  const engineShort = engineStatus.mode === 'local' ? 'Local Python' : 'Pyodide WASM';
+  const stageNumber = unit.stage_en.split('·')[0]?.trim() || unit.stage_en;
+  const stageName = (lang === 'en' ? unit.stage_en : unit.stage).split('·').slice(1).join('·').trim();
+  const difficulty = lang === 'en' ? unit.difficulty : ({ Foundation: '基础', Intermediate: '进阶', Advanced: '高阶' })[unit.difficulty];
+  const paneItems = [
+    { id: 'theory' as const, icon: BookOpen, label: lang === 'en' ? 'Study' : '学习' },
+    { id: 'code' as const, icon: Code2, label: lang === 'en' ? 'Code' : '代码' },
+    { id: 'viz' as const, icon: LineChart, label: lang === 'en' ? 'Results' : '结果' },
+    { id: 'experiments' as const, icon: FlaskConical, label: lang === 'en' ? 'Runs' : '实验' },
+  ];
 
   return (
     <div className="dojo-shell">
@@ -289,33 +314,37 @@ export default function App() {
             type="button"
             className="top-icon-btn"
             onClick={() => setSidebarOpen((v) => !v)}
-            title={lang === 'en' ? 'Toggle sidebar' : '折叠目录'}
+            title={lang === 'en' ? 'Toggle curriculum' : '展开或收起课程目录'}
+            aria-label={lang === 'en' ? 'Toggle curriculum' : '展开或收起课程目录'}
+            aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
           </button>
           <span className="brand-monogram" aria-hidden="true">∂</span>
-          <span className="brand-title">Machine Learning Dojo</span>
-          <span className="brand-sep">/</span>
-          <span className="brand-crumb">
-            <span className="brand-crumb-num">{String(unit.order).padStart(2, '0')}</span>
-            {lang === 'en' ? unit.title_en : unit.title}
-          </span>
+          <div className="brand-wordmark">
+            <span className="brand-title">Machine Learning Dojo</span>
+            <span className="brand-caption">{lang === 'en' ? 'FROM FIRST PRINCIPLES' : '机器学习 · 第一性原理'}</span>
+          </div>
+          <span className="brand-sep" aria-hidden="true">/</span>
+          <span className="brand-crumb">{lang === 'en' ? 'Learning workbench' : '实验工作台'}</span>
         </div>
 
         <div className="topbar-actions">
-          <button type="button" className="top-link-btn" onClick={() => setShowProvenance(true)}>
-            {lang === 'en' ? `Sources · ${bundle.provenance.sources.length}` : `文献与数据 · ${bundle.provenance.sources.length}`}
+          <button type="button" className="top-link-btn source-button" onClick={() => setShowProvenance(true)} aria-label={lang === 'en' ? 'Sources and datasets' : '文献与数据'}>
+            <LibraryBig size={17} strokeWidth={1.7} />
+            <span>{lang === 'en' ? 'Sources' : '文献与数据'}</span>
           </button>
 
           <button
             type="button"
-            className="top-link-btn"
+            className="top-link-btn engine-button"
             onClick={handleToggleEngine}
             title={engineStatus.detail}
+            aria-label={lang === 'en' ? `Engine: ${engineShort}. Switch runtime` : `执行引擎：${engineShort}。切换引擎`}
             style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
           >
             <span className={`dot-live ${engineStatus.ready ? '' : 'idle'}`} />
-            {engineShort}
+            <span>{engineShort}</span>
           </button>
 
           <button
@@ -333,6 +362,7 @@ export default function App() {
             className="top-icon-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             title={lang === 'en' ? 'Toggle light/dark theme' : '切换深/浅主题'}
+            aria-label={lang === 'en' ? 'Toggle light/dark theme' : '切换深/浅主题'}
           >
             {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
           </button>
@@ -340,6 +370,7 @@ export default function App() {
       </header>
 
       <main className={`dojo-main ${sidebarOpen ? '' : 'sidebar-collapsed'}`}>
+        {sidebarOpen && <button type="button" className="sidebar-scrim" onClick={() => setSidebarOpen(false)} aria-label={lang === 'en' ? 'Close curriculum' : '关闭课程目录'} />}
         <Sidebar
           units={bundle.units}
           selectedUnitId={unit.id}
@@ -348,6 +379,34 @@ export default function App() {
           onSelectUnit={handleSelectUnit}
         />
 
+        <div className="workbench">
+          <header className="unit-overview">
+            <div className="unit-overview-main">
+              <div className="unit-eyebrow">
+                <span className="unit-index">UNIT {String(unit.order).padStart(2, '0')}</span>
+                <span>{stageNumber}{stageName ? ` · ${stageName}` : ''}</span>
+              </div>
+              <h1>{lang === 'en' ? unit.title_en : unit.title}</h1>
+              <div className="unit-meta">
+                <span className="difficulty-badge">{difficulty}</span>
+                <span>{unit.estimated_minutes} {lang === 'en' ? 'min · estimated' : '分钟 · 预计'}</span>
+                <span>{unit.implementation_tasks.length} {lang === 'en' ? 'implementation tasks' : '项实现任务'}</span>
+                {currentDataset && <span>{currentDataset.instances.toLocaleString()} {lang === 'en' ? 'data rows' : '数据行'}</span>}
+              </div>
+            </div>
+            <div className="unit-overview-actions">
+              <div className="unit-navigation" aria-label={lang === 'en' ? 'Unit navigation' : '单元切换'}>
+                <button type="button" className="btn nav-arrow" disabled={!prevUnit} onClick={() => prevUnit && handleSelectUnit(prevUnit.id)} aria-label={lang === 'en' ? 'Previous unit' : '上一单元'}><ArrowLeft size={17} /></button>
+                <span>{String(unit.order).padStart(2,'0')} / {String(bundle.units.length).padStart(2,'0')}</span>
+                <button type="button" className="btn nav-arrow" disabled={!nextUnit} onClick={() => nextUnit && handleSelectUnit(nextUnit.id)} aria-label={lang === 'en' ? 'Next unit' : '下一单元'}><ArrowRight size={17} /></button>
+              </div>
+              <button className="btn btn-primary unit-start" type="button" onClick={() => selectPane('code')}><Code2 size={17} />{lang === 'en' ? 'Open code lab' : '进入代码实验'}</button>
+            </div>
+          </header>
+          <nav className="mobile-workflow" aria-label={lang === 'en' ? 'Learning views' : '学习视图'}>
+            {paneItems.map(({id, icon: Icon, label}) => <button key={id} type="button" className={mobilePane === id ? 'active' : ''} aria-current={mobilePane === id ? 'page' : undefined} onClick={() => selectPane(id)}><Icon size={18} strokeWidth={1.8}/><span>{label}</span></button>)}
+          </nav>
+          <div className={`workbench-grid view-${mobilePane}`}>
         {/* Center Pane */}
         <section className="pane pane-center">
           <div className="pane-tabs">
@@ -355,21 +414,19 @@ export default function App() {
               <button
                 type="button"
                 className={`tab-btn ${centerTab === 'theory' ? 'active' : ''}`}
-                onClick={() => setCenterTab('theory')}
+                onClick={() => selectPane('theory')}
               >
-                {lang === 'en' ? 'Theory & EDA' : '原理与数据'}
+                <BookOpen size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Study & data' : '原理与数据'}
               </button>
               <button
                 type="button"
                 className={`tab-btn ${centerTab === 'code' ? 'active' : ''}`}
-                onClick={() => setCenterTab('code')}
+                onClick={() => selectPane('code')}
               >
-                {lang === 'en' ? 'Code Lab' : '代码实现'}
+                <Code2 size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Code Lab' : '代码实现'}
               </button>
             </div>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-muted)' }}>
-              UNIT {String(unit.order).padStart(2, '0')} / {bundle.units.length}
-            </span>
+            <span className="pane-label">{lang === 'en' ? 'LEARN & IMPLEMENT' : '学习与实现'}</span>
           </div>
 
           {centerTab === 'theory' ? (
@@ -382,7 +439,7 @@ export default function App() {
               checkedMap={checkedMap}
               lang={lang}
               onToggleCheckpoint={(k) => setCheckedMap(toggleCheckpoint(k))}
-              onStartCoding={() => setCenterTab('code')}
+              onStartCoding={() => selectPane('code')}
               onSelectUnit={handleSelectUnit}
             />
           ) : (
@@ -391,6 +448,7 @@ export default function App() {
               code={currentCode}
               running={running}
               result={currentResult}
+              theme={theme}
               lang={lang}
               onChangeCode={handleCodeChange}
               onRun={handleRunCurrent}
@@ -402,22 +460,22 @@ export default function App() {
         </section>
 
         {/* Right Pane */}
-        <section className="pane">
+        <section className="pane pane-results">
           <div className="pane-tabs">
             <div className="tab-strip">
               <button
                 type="button"
                 className={`tab-btn ${rightTab === 'viz' ? 'active' : ''}`}
-                onClick={() => setRightTab('viz')}
+                onClick={() => selectPane('viz')}
               >
-                {lang === 'en' ? 'Computation Trace' : '计算可视化'}
+                <LineChart size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Computation' : '计算可视化'}
               </button>
               <button
                 type="button"
                 className={`tab-btn ${rightTab === 'experiments' ? 'active' : ''}`}
-                onClick={() => setRightTab('experiments')}
+                onClick={() => selectPane('experiments')}
               >
-                {lang === 'en' ? 'Experiments' : '实验记录'}
+                <FlaskConical size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Experiments' : '实验记录'}
                 {currentRuns.length > 0 ? ` (${currentRuns.length})` : ''}
               </button>
             </div>
@@ -431,7 +489,7 @@ export default function App() {
               running={running}
               lang={lang}
               onChangeParam={handleParamChange}
-              onOpenCode={() => setCenterTab('code')}
+              onOpenCode={() => selectPane('code')}
               onPreviewReference={handleRunReference}
             />
           ) : (
@@ -443,6 +501,8 @@ export default function App() {
             />
           )}
         </section>
+          </div>
+        </div>
       </main>
 
       {showProvenance && <ProvenanceModal bundle={bundle} lang={lang} onClose={() => setShowProvenance(false)} />}
