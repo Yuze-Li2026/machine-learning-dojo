@@ -68,8 +68,9 @@ class TestNativeRunnerHTTP(unittest.TestCase):
         self.assertEqual(status, 415)
 
     def test_request_size_limit(self):
-        status, _, _ = self.request(headers=self.authorized_headers(),
-                                    body=" " * (runner_server.MAX_REQUEST_BYTES + 1))
+        headers = self.authorized_headers()
+        headers["Content-Length"] = str(runner_server.MAX_REQUEST_BYTES + 1)
+        status, _, _ = self.request(headers=headers, body=" ")
         self.assertEqual(status, 413)
 
     def test_reference_passes_via_native_http_entry_point(self):
