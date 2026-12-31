@@ -172,7 +172,7 @@ export default function App() {
         });
         setRunsByUnit((prev) => ({ ...prev, [targetUnit.id]: updatedRuns }));
 
-        // Only autonomous user implementations count toward unit mastery;
+        // Only editor-draft test runs count toward draft-pass history;
         // reference demos never mark a unit as completed.
         if (res.passed && source === 'user') {
           setPassedUnits(markUnitPassed(targetUnit.id));
@@ -222,7 +222,7 @@ export default function App() {
   }, [unit]);
 
   // Execute reference solution independently without overwriting the user's saved draft
-  // and without marking the unit as autonomously completed.
+  // and without adding a draft-pass result.
   const handleRunReference = useCallback(() => {
     if (!unit) return;
     const params = paramsByUnit[unit.id] ?? defaultParamsFor(unit);
