@@ -11,13 +11,15 @@ Machine Learning Dojo is a source-grounded learning tool, not a textbook or a re
   4. Canonical equations rendered via open-source **KaTeX**, each tagged with its exact primary source citation.
   5. Verification reading checkpoints directing the learner back to the primary derivation.
 
-## 2. No Synthetic or Fabricated Datasets
-- Every modeling unit operates on **real, unmodified public benchmark datasets** fetched directly from canonical upstream repositories (UCI Machine Learning Repository, `scikit-learn`'s BSD-3-Clause bundled UCI/StatLib datasets, and the Public-Domain Tiny Shakespeare corpus curated via `karpathy/char-rnn`).
+## 2. Real benchmark data and declared transformations
+- Modeling units use **real public benchmark data** from exact registered upstream files (UCI Machine Learning Repository, `scikit-learn`'s BSD-3-Clause bundled UCI/StatLib datasets, and the Public-Domain Tiny Shakespeare corpus curated via `karpathy/char-rnn`).
 - All dataset files are tracked in `datasets/MANIFEST.json` with:
   - Exact upstream URL
   - Original creators, publication year, and DOI / UCI Repository ID
   - Upstream license
   - Exact cryptographic **SHA-256** digest verified automatically by `python dojo.py verify-provenance` and CI.
+
+Packaged files may already be subsets (for example, scikit-learn Digits). Loaders may recode targets, window text, split or subset data. Document these transformations and the actual evaluated split rather than claiming to train on the complete upstream dataset. Synthetic numerical test inputs used for correctness checks, if any, are not benchmark observations. Clinical examples are educational only.
 
 ## 3. Real Internal Computation Visualizations Only
 - Visualizations in Machine Learning Dojo **never** replay canned animations or hard-coded fake curves.
