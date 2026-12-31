@@ -32,14 +32,14 @@ https://yuze-li2026.github.io/machine-learning-dojo/
 ## 核心原则与架构 (Design Principles)
 
 1. **一手权威溯源与自动化门禁（`verify-provenance` / `check-links`）**
-   - 不内置 AI 撰写的伪教材文本。全部 **39 项**经典论文、权威开源教材与开源参考实现登记在 [`registry/provenance.json`](registry/provenance.json)，自动化门禁强制要求每个任务单元至少包含 **2 篇免费开放获取（Open-Access）一手文献**，并可通过 `python dojo.py check-links` 巡检外链可达性。
+   - 不内置 AI 撰写的伪教材文本。全部 **39 项**经典论文、权威开源教材与开源参考实现登记在 [`registry/provenance.json`](registry/provenance.json)，自动化检查各单元至少声明两条开放获取来源，验证登记结构与引用关系；`python dojo.py check-links` 单独巡检外链可达性。自动化检查无法确认文献内容与推导正确性，也不能独立证明上游数据来源真实性。
    - 全部 **6 组真实公开数据集**（7 个未经修改的原始文件，全量加载、零合成数据）登记在 [`datasets/MANIFEST.json`](datasets/MANIFEST.json) 并附带 **SHA-256** 完整性校验。详见 [`CONTENT_POLICY.md`](CONTENT_POLICY.md)。
 2. **递进式单元结构**
    - 每个任务单元包含：真实业务背景、交互式数据集探索分析（EDA 统计与 Pearson 相关性热力图）、一手参考文献章节锚点、KaTeX 核心公式、推导要点、复杂度与数值边界、概念自检、自动化数学校验（中心差分梯度检查、KKT 最优性、EM 单调性、Shapley 效率公理等）以及消融研究问题。
 3. **基于真实计算轨迹的开源可视化**
    - 依托 **Apache ECharts**、**KaTeX** 与 **SVG DAG**，15 套图表直接读取学习者 Python / NumPy 代码在真实数据集上输出的张量、梯度、树结构与概率分布，并配套实验参数记录表（支持导出 Markdown 报告）、逐行代码 Diff 对比与浅色/深色双主题。
 4. **双执行引擎与终端 CLI**
-   - **本地子进程沙箱（`npm run dev` / `start-dojo.bat` / `start-dojo.sh`）**：独立子进程执行、25 秒超时保护、原生 NumPy 计算。
+   - **本地可信代码子进程（`npm run dev` / `start-dojo.bat` / `start-dojo.sh`）**：独立子进程执行、25 秒超时保护、原生 NumPy 计算；不是操作系统安全沙箱。
    - **零安装静态 Web 模式（GitHub Pages）**：在无本地后端时自动切换至浏览器 **Pyodide WebAssembly** Worker 运行同一套 Python / NumPy 评测框架与原始数据集。
    - **Rustlings 风格终端 CLI（`dojo.py`）** 与 **自动化回归及变异测试套件（`tests/test_dojo_suite.py`）**。
 
@@ -67,21 +67,24 @@ https://yuze-li2026.github.io/machine-learning-dojo/
 
 ---
 
+## 学习方式
+
+阅读[学习指南](docs/LEARNING_GUIDE.md)，按数学先修知识选择单元，用原文阅读、独立实现、运行评测与对照实验完成闭环。参考实现与测试通过仅代表工具的验证，不代表个人掌握或科研成果。本仓库工具与文档可能包含 AI 辅助编写内容；理论以所引用的原始资料为准，结论以自己的实际实验为准。
+
 ## Quick Start
 
 ### 环境要求
-- **Python >= 3.9** + **NumPy**（仅此一项 Python 依赖）
-- **Node.js >= 20**（用于 Web 工作台）
+- CI 基准环境：**Python 3.11** + **NumPy**（仅此一项 Python 依赖），以及 **Node.js 22**。其他环境未覆盖完整 CI。
 
 ### 方式一：本地交互式 Web 工作台（推荐）
 
 ```bash
-pip install -r requirements.txt
-npm install
+python -m pip install -r requirements.txt
+npm ci
 npm run dev
 ```
 
-随后浏览器打开 `http://localhost:5173`。Windows 用户也可直接双击 `start-dojo.bat`，macOS / Linux 用户可执行 `./start-dojo.sh`。
+随后浏览器打开 `http://localhost:5173`。本地模式与 CLI 会以当前用户权限执行 Python，请仅运行可信代码，勿将原生执行服务暴露给其他机器，也不要用于评测陌生人的提交。在线浏览器模式不需要本地执行服务。Windows 用户也可直接双击 `start-dojo.bat`，macOS / Linux 用户可执行 `./start-dojo.sh`。
 
 ### 方式二：构建零安装静态版（GitHub Pages / Pyodide WASM）
 
