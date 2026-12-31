@@ -124,7 +124,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
           <button type="button" className="btn" onClick={onResetStarter} title={lang === 'en' ? 'Reset to starter template' : '重置为初始脚手架'}>
             <RotateCcw size={12} /> {lang === 'en' ? 'Reset' : '重置'}
           </button>
-          <button type="button" className="btn" onClick={onOpenDiff} title={lang === 'en' ? 'Compare with reference' : '对比参考实现'}>
+          <button type="button" className="btn" onClick={() => { if (window.confirm(lang === 'en' ? 'Show the reference solution? Try your own implementation first, then use the comparison to diagnose differences.' : '查看参考实现？建议先独立实现，再用对比定位差异。')) onOpenDiff(); }} title={lang === 'en' ? 'Compare with reference after an attempt' : '独立尝试后对比参考实现'}>
             <GitCompare size={12} /> Diff
           </button>
           <button

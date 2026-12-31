@@ -330,7 +330,7 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
-          <button type="button" className="top-link-btn source-button" onClick={() => setShowProvenance(true)} aria-label={lang === 'en' ? 'Sources and datasets' : '文献与数据'}>
+          <button type="button" className="top-link-btn source-button" onClick={() => setShowProvenance(true)} title={lang === 'en' ? 'Sources and datasets' : '文献与数据'} aria-label={lang === 'en' ? 'Sources and datasets' : '文献与数据'}>
             <LibraryBig size={17} strokeWidth={1.7} />
             <span>{lang === 'en' ? 'Sources' : '文献与数据'}</span>
           </button>
@@ -352,6 +352,7 @@ export default function App() {
             className="top-link-btn"
             onClick={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
             title={lang === 'zh' ? 'Switch UI to English' : '切换界面为中文'}
+            aria-label={lang === 'zh' ? 'Switch UI to English' : '切换界面为中文'}
             style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
           >
             {lang === 'zh' ? 'EN' : '中文'}
@@ -415,6 +416,7 @@ export default function App() {
                 type="button"
                 className={`tab-btn ${centerTab === 'theory' ? 'active' : ''}`}
                 onClick={() => selectPane('theory')}
+                aria-pressed={centerTab === 'theory'}
               >
                 <BookOpen size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Study & data' : '原理与数据'}
               </button>
@@ -422,6 +424,7 @@ export default function App() {
                 type="button"
                 className={`tab-btn ${centerTab === 'code' ? 'active' : ''}`}
                 onClick={() => selectPane('code')}
+                aria-pressed={centerTab === 'code'}
               >
                 <Code2 size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Code Lab' : '代码实现'}
               </button>
@@ -467,6 +470,7 @@ export default function App() {
                 type="button"
                 className={`tab-btn ${rightTab === 'viz' ? 'active' : ''}`}
                 onClick={() => selectPane('viz')}
+                aria-pressed={rightTab === 'viz'}
               >
                 <LineChart size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Computation' : '计算可视化'}
               </button>
@@ -474,6 +478,7 @@ export default function App() {
                 type="button"
                 className={`tab-btn ${rightTab === 'experiments' ? 'active' : ''}`}
                 onClick={() => selectPane('experiments')}
+                aria-pressed={rightTab === 'experiments'}
               >
                 <FlaskConical size={16} strokeWidth={1.8}/> {lang === 'en' ? 'Experiments' : '实验记录'}
                 {currentRuns.length > 0 ? ` (${currentRuns.length})` : ''}

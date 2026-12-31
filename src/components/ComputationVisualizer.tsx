@@ -181,10 +181,10 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
           <h3>{lang === 'en' ? 'Observe the algorithm in action' : '查看算法的真实计算过程'}</h3>
           <p>{lang === 'en' ? 'Run your draft or the reference implementation to generate real numerical traces and metrics from the dataset.' : '运行自己的草稿或参考实现后，这里将展示基于真实数据计算的轨迹与指标。'}</p>
           <div className="viz-empty-actions">
-            <button type="button" className="btn" onClick={onOpenCode}><Code2 size={16} />{lang === 'en' ? 'Open code' : '编写代码'}</button>
-            <button type="button" className="btn btn-primary" disabled={running} onClick={onPreviewReference}><Play size={16} />{running ? (lang === 'en' ? 'Running...' : '计算中...') : (lang === 'en' ? 'Run reference' : '运行参考实现')}</button>
+            <button type="button" className="btn btn-primary" onClick={onOpenCode}><Code2 size={16} />{lang === 'en' ? 'Open code' : '编写代码'}</button>
+            <button type="button" className="btn" disabled={running} onClick={onPreviewReference}><Play size={16} />{running ? (lang === 'en' ? 'Running...' : '计算中...') : (lang === 'en' ? 'Run reference' : '运行参考实现')}</button>
           </div>
-          <div className="viz-empty-foot">{lang === 'en' ? 'A reference run preserves your draft and does not count as a draft pass.' : '参考运行保留你的草稿，不计入草稿测试通过记录。'}</div>
+          <div className="viz-empty-foot">{lang === 'en' ? 'Start with your own implementation. A reference run preserves your draft and does not count as a draft pass.' : '建议先尝试独立实现。参考运行保留草稿，不计入草稿测试通过记录。'}</div>
         </div>
       ) : (
         renderChart()
