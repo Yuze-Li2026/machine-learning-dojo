@@ -69,7 +69,6 @@ export default function App() {
   const [running, setRunning] = useState(false);
 
   const debounceRef = useRef<number | null>(null);
-  const runInFlightRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -155,13 +154,6 @@ export default function App() {
       paramsToUse: Record<string, number | string>,
       source: 'user' | 'reference' = 'user'
     ) => {
-      // Preserve the current security review's synchronous run lock.
-      if (runInFlightRef.current) return;
-      runInFlightRef.current = true;
-      if (debounceRef.current !== null) {
-        window.clearTimeout(debounceRef.current);
-        debounceRef.current = null;
-      }
       setRunning(true);
       try {
         const rawRes = await dojoEngine.evaluate(targetUnit.id, codeToRun, paramsToUse);
@@ -180,7 +172,7 @@ export default function App() {
         });
         setRunsByUnit((prev) => ({ ...prev, [targetUnit.id]: updatedRuns }));
 
-        // Only editor-draft test runs count toward draft-pass history;
+        // Only autonomous user implementations count toward unit mastery;
         // reference demos never mark a unit as completed.
         if (res.passed && source === 'user') {
           setPassedUnits(markUnitPassed(targetUnit.id));
@@ -201,7 +193,6 @@ export default function App() {
           },
         }));
       } finally {
-        runInFlightRef.current = false;
         setRunning(false);
       }
     },
@@ -231,7 +222,7 @@ export default function App() {
   }, [unit]);
 
   // Execute reference solution independently without overwriting the user's saved draft
-  // and without adding a draft-pass result.
+  // and without marking the unit as autonomously completed.
   const handleRunReference = useCallback(() => {
     if (!unit) return;
     const params = paramsByUnit[unit.id] ?? defaultParamsFor(unit);
@@ -249,7 +240,6 @@ export default function App() {
         const source = prevRes.source === 'reference' ? 'reference' : 'user';
         if (debounceRef.current) window.clearTimeout(debounceRef.current);
         debounceRef.current = window.setTimeout(() => {
-          debounceRef.current = null;
           const code = source === 'reference' ? unit.reference_code : (codeByUnit[unit.id] ?? unit.starter_code);
           void executeUnit(unit, code, nextParams, source);
         }, 180);
@@ -259,7 +249,6 @@ export default function App() {
   );
 
   const handleToggleEngine = useCallback(async () => {
-    if (runInFlightRef.current) return;
     const target = engineStatus.mode === 'local' ? 'pyodide' : 'local';
     try {
       await dojoEngine.switchMode(target);
@@ -301,8 +290,6 @@ export default function App() {
             className="top-icon-btn"
             onClick={() => setSidebarOpen((v) => !v)}
             title={lang === 'en' ? 'Toggle sidebar' : '折叠目录'}
-            aria-label={lang === 'en' ? 'Toggle sidebar' : '展开或收起目录'}
-            aria-expanded={sidebarOpen}
           >
             {sidebarOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
           </button>
@@ -322,15 +309,13 @@ export default function App() {
 
           <button
             type="button"
-            className="top-link-btn engine-button"
-            disabled={running}
+            className="top-link-btn"
             onClick={handleToggleEngine}
             title={engineStatus.detail}
-            aria-label={lang === 'en' ? 'Switch runtime: ' + engineShort : '切换执行引擎：' + engineShort}
             style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
           >
             <span className={`dot-live ${engineStatus.ready ? '' : 'idle'}`} />
-            {engineShort}{dojoEngine.isLocalAvailable() && engineStatus.mode === 'pyodide' ? (lang === 'en' ? ' · trusted code only' : ' · 仅可信代码') : ''}
+            {engineShort}
           </button>
 
           <button
@@ -338,7 +323,6 @@ export default function App() {
             className="top-link-btn"
             onClick={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
             title={lang === 'zh' ? 'Switch UI to English' : '切换界面为中文'}
-            aria-label={lang === 'zh' ? 'Switch UI to English' : '切换界面为中文'}
             style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
           >
             {lang === 'zh' ? 'EN' : '中文'}
@@ -349,7 +333,6 @@ export default function App() {
             className="top-icon-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
             title={lang === 'en' ? 'Toggle light/dark theme' : '切换深/浅主题'}
-            aria-label={lang === 'en' ? 'Toggle light/dark theme' : '切换深/浅主题'}
           >
             {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
           </button>

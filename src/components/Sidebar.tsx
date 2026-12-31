@@ -64,7 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className="sidebar">
       <div className="sidebar-header">
         <div className="progress-row">
-          <span>{lang === 'en' ? 'Draft passes' : '草稿测试通过'}</span>
+          <span>{lang === 'en' ? 'Curriculum' : '课程进度'}</span>
           <span className="progress-count">
             {passedUnits.size} / {units.length}
           </span>
@@ -79,7 +79,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               className={`filter-chip ${filter === f ? 'active' : ''}`}
               onClick={() => setFilter(f)}
-              aria-pressed={filter === f}
             >
               {filterLabels[f]}
             </button>
@@ -103,7 +102,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   type="button"
                   className={`unit-item ${isActive ? 'active' : ''} ${isPassed ? 'passed' : ''}`}
                   onClick={() => onSelectUnit(u.id)}
-                  aria-current={isActive ? 'page' : undefined}
                 >
                   <span className="unit-num">
                     {isPassed ? <Check size={12} strokeWidth={2.6} /> : String(u.order).padStart(2, '0')}

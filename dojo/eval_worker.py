@@ -20,16 +20,15 @@ from dojo import harness  # noqa: E402
 
 
 def main() -> int:
-    # The native JSON wire protocol is UTF-8 regardless of the OS locale.
-    raw = sys.stdin.buffer.read().decode("utf-8")
+    raw = sys.stdin.read()
     req = json.loads(raw)
     result = harness.evaluate_code(
         str(req["unit_id"]),
         str(req["code"]),
         params=req.get("params") or {},
     )
-    sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False).encode("utf-8"))
-    sys.stdout.buffer.flush()
+    sys.stdout.write(json.dumps(result, ensure_ascii=False))
+    sys.stdout.flush()
     return 0
 
 

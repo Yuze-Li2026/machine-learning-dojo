@@ -97,7 +97,7 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
     : result
       ? isRefDemo
         ? `${lang === 'en' ? 'REF DEMO' : '参考演示'} · ${result.duration_ms.toFixed(1)} ms`
-        : `${result.passed ? (lang === 'en' ? 'PASS' : '草稿通过') : (lang === 'en' ? 'FAIL' : '未通过')} · ${result.duration_ms.toFixed(1)} ms`
+        : `${result.passed ? (lang === 'en' ? 'PASS' : '自主通过') : (lang === 'en' ? 'FAIL' : '未通过')} · ${result.duration_ms.toFixed(1)} ms`
       : 'IDLE';
 
   const vizTitle = lang === 'en' ? (unit.visualizer.title_en || unit.visualizer.title) : unit.visualizer.title;
@@ -112,8 +112,8 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
       {isRefDemo && (
         <div className="demo-banner">
           {lang === 'en'
-            ? 'Reference demo trace — your draft is untouched and this run does not add a draft-pass result.'
-            : '当前为参考实现演示轨迹 — 你的代码草稿未被覆盖，且不计入草稿测试通过记录。'}
+            ? 'Reference demo trace — your draft is untouched and this run does not mark the unit complete.'
+            : '当前为参考实现演示轨迹 — 你的代码草稿未被覆盖，且不计入自主完成。'}
         </div>
       )}
 

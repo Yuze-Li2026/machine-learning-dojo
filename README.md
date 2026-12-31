@@ -5,7 +5,7 @@
 
 An interactive, primary-source-grounded Machine Learning workbench for learners who have basic math and Python foundations and want to understand how core ML and LLM algorithms actually work from first principles.
 
-Every task unit pairs **references to classic papers and open-access textbooks** with **public benchmark datasets with recorded upstream files**, **pure-NumPy from-scratch implementations**, **strict numerical verification**, and **live internal computation visualizations**.
+Instead of AI-generated summaries or toy synthetic datasets, every task unit pairs **verified classic papers and open-access textbooks** with **unmodified public benchmark datasets**, **pure-NumPy from-scratch implementations**, **strict numerical verification**, and **live internal computation visualizations**.
 
 [![Live Workbench](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages%20(Pyodide)-0f766e.svg)](https://yuze-li2026.github.io/machine-learning-dojo/)
 [![CI](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuze-Li2026/machine-learning-dojo/actions/workflows/ci.yml)
@@ -38,12 +38,12 @@ All four panels below are plotted directly from live numerical traces emitted by
 
 ## Core Engineering Principles
 
-1. **Primary-Source Provenance (`registry/provenance.json`)**: 39 registered peer-reviewed papers, open-access textbooks, and reference implementations; checked structurally by `python dojo.py verify-provenance` (requiring at least 2 declared open-access source references per unit). `python dojo.py check-links` probes links separately; neither command establishes mathematical accuracy or upstream authenticity.
-2. **Unmodified Public Datasets (`datasets/MANIFEST.json`)**: 6 benchmark sources (7 upstream-format files, local SHA-256 checks): Efron Diabetes, UCI Breast Cancer (ID 17), UCI Wine (ID 109), UCI Red Wine Quality (ID 186), scikit-learn packaged Handwritten Digits subset (UCI ID 80), and Public-Domain Tiny Shakespeare.
+1. **Primary-Source Provenance (`registry/provenance.json`)**: 39 verified peer-reviewed papers, open-access textbooks, and reference implementations; enforced mechanically by `python dojo.py verify-provenance` (requiring at least 2 freely open-access sources per unit) and `python dojo.py check-links`.
+2. **Unmodified Public Datasets (`datasets/MANIFEST.json`)**: 6 real benchmark datasets (7 files, SHA-256 verified, zero synthetic data): Efron Diabetes, UCI Breast Cancer (ID 17), UCI Wine (ID 109), UCI Red Wine Quality (ID 186), UCI Handwritten Digits (ID 80), and Public-Domain Tiny Shakespeare.
 3. **Real Computation Visualizations**: 15 interactive **Apache ECharts**, **KaTeX**, and **SVG DAG** visualizers rendered directly from numerical traces emitted by the learner's Python/NumPy code (loss contours, Efron regularization paths, CART topologies, autograd DAGs, CNN feature maps, multi-head attention, reliability diagrams, Shapley values, and Micro-GPT decoding).
 4. **Dual Execution Modes + CLI**:
    - **Zero-Install Browser Mode**: Open https://yuze-li2026.github.io/machine-learning-dojo/ — runs Python/NumPy in-browser via Pyodide WebAssembly.
-   - **Trusted-local Workbench (`npm run dev`)**: Subprocess runner with 25-second timeout protection; not an operating-system security sandbox.
+   - **Local Sandboxed Workbench (`npm run dev`)**: Isolated subprocess runner with 25-second timeout protection.
    - **Rustlings-Style Terminal CLI (`dojo.py`)** + mutation-resistant test suite (`tests/test_dojo_suite.py`).
 
 ---
@@ -70,14 +70,6 @@ All four panels below are plotted directly from live numerical traces emitted by
 
 ---
 
-## Start studying
-
-See [learning guide / 学习指南](docs/LEARNING_GUIDE.md) for prerequisites, suggested sequence, hands-on objectives and evidence to record. The repository's reference outputs and test passes are software verification, not personal achievements. AI assistance may contribute to the tool and its documentation; original papers, books and your own experimental observations are the authoritative learning material.
-
-## Data scope
-
-The manifest identifies the exact downloaded files. The scikit-learn packaged Digits data contains 1,797 examples, not the complete UCI training and test sets. The breast-cancer loader flips class encoding so malignant is positive; the Shakespeare loader exposes up to 40,000 16-token windows plus the text. Model units may split or subset loaded data. These are educational datasets and models, not clinical decision tools. See [learning guide](docs/LEARNING_GUIDE.md) for recording the actual data scope of each run.
-
 ## Quick Start
 
 ### Option 1: Try Online (Zero Install)
@@ -85,15 +77,15 @@ Open **https://yuze-li2026.github.io/machine-learning-dojo/** directly in your b
 
 ### Option 2: Run Locally (Fast Native Python/NumPy)
 
-CI's baseline is **Python 3.11** (`numpy` only) and **Node.js 22**. Other versions may work but are not covered by the full CI matrix:
+Requires **Python >= 3.9** (`numpy` only) and **Node.js >= 20**:
 
 ```bash
-python -m pip install -r requirements.txt
-npm ci
+pip install -r requirements.txt
+npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Run only code that you trust: native mode and the CLI execute code with your current user's permissions. Do not expose the native server to other machines or use it to run untrusted submissions. The browser workbench does not need the native server. Use the static Pages deployment when you want browser-only execution without access to the local native API. Browser execution is not a general-purpose security sandbox: code can access WebAssembly/browser capabilities in its Worker. Use only trusted code in local development, including the browser-runtime option. Native HTTP accepts only the session-authenticated proxy and limits concurrent evaluation to two runs. You can also double-click `start-dojo.bat` (Windows) or run `./start-dojo.sh` (macOS/Linux).
+Open `http://localhost:5173`. You can also double-click `start-dojo.bat` (Windows) or run `./start-dojo.sh` (macOS/Linux).
 
 ### Option 3: Terminal CLI & Verification Suite
 

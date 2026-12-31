@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
-import { withCanvasTooltips } from '../services/safeRendering';
 
 interface EChartBoxProps {
   option: echarts.EChartsCoreOption;
@@ -47,7 +46,7 @@ export const EChartBox: React.FC<EChartBoxProps> = ({ option, height = 300 }) =>
       chartRef.current.setOption(
         {
           backgroundColor: 'transparent',
-          ...withCanvasTooltips(option),
+          ...option,
         },
         { notMerge: true }
       );

@@ -1499,17 +1499,3 @@ sup {
     border-bottom: 1px solid var(--border);
   }
 }
-
-/* Preserve current safety feedback without restyling the historical workbench. */
-.engine-button:disabled { opacity: .65; cursor: not-allowed; }
-.math-fallback { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; color: var(--vermilion); font: 12px/1.5 var(--font-mono); }
-@media (max-width: 900px) {
-  .dojo-main.sidebar-collapsed .sidebar { display: none; }
-}
-@media (max-width: 600px) {
-  .dojo-topbar { min-height: 46px; height: auto; flex-wrap: wrap; gap: 3px; padding: 5px 9px; }
-  .topbar-actions { max-width: 100%; gap: 5px; flex-wrap: wrap; }
-  .brand-crumb, .brand-sep { display: none; }
-  .pane-scroll { padding: 18px 16px 30px; }
-  .ide-editor-host { min-height: 260px; }
-}

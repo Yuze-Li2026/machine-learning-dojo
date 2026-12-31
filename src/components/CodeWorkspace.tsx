@@ -134,7 +134,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
           <button type="button" className="btn" onClick={onResetStarter} title={lang === 'en' ? 'Reset to starter template' : '重置为初始脚手架'}>
             <RotateCcw size={12} /> {lang === 'en' ? 'Reset' : '重置'}
           </button>
-          <button type="button" className="btn" onClick={() => { if (window.confirm(lang === 'en' ? 'Show the reference solution? Try your own implementation first, then use the comparison to diagnose differences.' : '查看参考实现？建议先独立实现，再用对比定位差异。')) onOpenDiff(); }} title={lang === 'en' ? 'Compare with reference after an attempt' : '独立尝试后对比参考实现'}>
+          <button type="button" className="btn" onClick={onOpenDiff} title={lang === 'en' ? 'Compare with reference' : '对比参考实现'}>
             <GitCompare size={12} /> Diff
           </button>
           <button
@@ -169,7 +169,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
             <span className={`run-pill ${result.source === 'reference' ? 'demo' : result.passed ? 'pass' : 'fail'}`}>
               {result.source === 'reference'
                 ? (lang === 'en' ? `REF DEMO · ${result.passed ? 'PASS' : 'FAIL'}` : `参考演示 · ${result.passed ? '通过' : '未通过'}`)
-                : (result.passed ? (lang === 'en' ? 'PASS' : '草稿通过') : (lang === 'en' ? 'FAIL' : '未通过'))}{' '}
+                : (result.passed ? (lang === 'en' ? 'PASS' : '自主通过') : (lang === 'en' ? 'FAIL' : '未通过'))}{' '}
               · {result.duration_ms.toFixed(1)} ms
             </span>
           )}
@@ -178,8 +178,8 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         {result?.source === 'reference' && (
           <div className="demo-banner">
             {lang === 'en'
-              ? 'Reference demo run — your editor draft is preserved and this run does not add a draft-pass result.'
-              : '当前为参考实现独立演示 — 已完整保留你的编辑草稿，本次运行不计入草稿测试通过记录。'}
+              ? 'Reference demo run — your editor draft is preserved and this run does not count toward unit mastery.'
+              : '当前为参考实现独立演示 — 已完整保留你的编辑草稿，本次运行不计入自主通过进度。'}
           </div>
         )}
 
