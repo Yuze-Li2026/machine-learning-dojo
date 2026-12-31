@@ -61,10 +61,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const pct = units.length > 0 ? Math.round((passedUnits.size / units.length) * 100) : 0;
 
   return (
-    <aside className="sidebar" aria-label={lang === 'en' ? 'Curriculum' : '课程目录'}>
+    <aside className="sidebar">
       <div className="sidebar-header">
-        <div className="sidebar-kicker">{lang === 'en' ? 'COURSE LIBRARY' : '课程目录'}</div>
-        <div className="sidebar-title">{lang === 'en' ? 'Learning path' : '学习路线'}</div>
         <div className="progress-row">
           <span>{lang === 'en' ? 'Draft passes' : '草稿测试通过'}</span>
           <span className="progress-count">
@@ -90,7 +88,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <div className="sidebar-scroll">
-        {grouped.length === 0 && <p className="empty-filter">{lang === 'en' ? 'No units at this level.' : '此难度暂无单元。'}</p>}
         {grouped.map(([stageKey, group]) => (
           <div key={stageKey} className="stage-group">
             <div className="stage-header">
@@ -117,10 +114,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </div>
         ))}
-      </div>
-      <div className="sidebar-footer">
-        <span>{lang === 'en' ? 'Read. Implement. Verify.' : '阅读 · 实现 · 验证'}</span>
-        <small>{lang === 'en' ? 'Reference runs do not add draft passes.' : '参考运行不计入草稿通过记录。'}</small>
       </div>
     </aside>
   );

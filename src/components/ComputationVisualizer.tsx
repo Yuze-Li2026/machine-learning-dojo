@@ -1,5 +1,4 @@
 import React from 'react';
-import { Activity, Code2, Play, SlidersHorizontal } from 'lucide-react';
 import type { DojoUnit, EvaluationResult } from '../types/dojo';
 import {
   Unit01LinearViz,
@@ -106,22 +105,20 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
   return (
     <div className="pane-scroll viz-scroll">
       <div className="viz-header">
-        <div className="viz-heading"><div className="viz-kicker">{lang === 'en' ? 'LIVE COMPUTATION' : '实时计算轨迹'}</div><div className="viz-title">{vizTitle}</div></div>
+        <div className="viz-title">{vizTitle}</div>
         <span className={`run-pill ${pillClass}`}>{pillText}</span>
       </div>
 
       {isRefDemo && (
         <div className="demo-banner">
           {lang === 'en'
-            ? 'Reference demo trace — your draft is untouched and this run does not mark the unit complete.'
+            ? 'Reference demo trace — your draft is untouched and this run does not add a draft-pass result.'
             : '当前为参考实现演示轨迹 — 你的代码草稿未被覆盖，且不计入草稿测试通过记录。'}
         </div>
       )}
 
       {unit.visualizer.controls.length > 0 && (
-        <div className="control-panel">
-          <div className="control-panel-title"><SlidersHorizontal size={15}/>{lang === 'en' ? 'Experiment parameters' : '实验参数'}</div>
-          <div className="controls-bar">
+        <div className="controls-bar">
           {unit.visualizer.controls.map((ctrl) => {
             const val = params[ctrl.key] ?? ctrl.default;
             const ctrlLabel = lang === 'en' ? (ctrl.label_en || ctrl.label) : ctrl.label;
@@ -133,7 +130,6 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
                 </div>
                 {ctrl.type === 'slider' ? (
                   <input
-                    aria-label={ctrlLabel}
                     type="range"
                     min={ctrl.min}
                     max={ctrl.max}
@@ -144,7 +140,6 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
                   />
                 ) : (
                   <select
-                    aria-label={ctrlLabel}
                     value={String(val)}
                     disabled={running}
                     onChange={(e) => onChangeParam(ctrl.key, e.target.value)}
@@ -159,7 +154,6 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
               </div>
             );
           })}
-          </div>
         </div>
       )}
 
@@ -176,15 +170,17 @@ export const ComputationVisualizer: React.FC<ComputationVisualizerProps> = ({
 
       {!trace ? (
         <div className="viz-empty">
-          <div className="viz-empty-symbol"><Activity size={29} strokeWidth={1.4}/></div>
-          <div className="viz-empty-kicker">{lang === 'en' ? 'WAITING FOR A RUN' : '等待实验运行'}</div>
-          <h3>{lang === 'en' ? 'Observe the algorithm in action' : '查看算法的真实计算过程'}</h3>
-          <p>{lang === 'en' ? 'Run your draft or the reference implementation to generate real numerical traces and metrics from the dataset.' : '运行自己的草稿或参考实现后，这里将展示基于真实数据计算的轨迹与指标。'}</p>
-          <div className="viz-empty-actions">
-            <button type="button" className="btn btn-primary" onClick={onOpenCode}><Code2 size={16} />{lang === 'en' ? 'Open code' : '编写代码'}</button>
-            <button type="button" className="btn" disabled={running} onClick={onPreviewReference}><Play size={16} />{running ? (lang === 'en' ? 'Running...' : '计算中...') : (lang === 'en' ? 'Run reference' : '运行参考实现')}</button>
+          <div className="viz-empty-kicker" style={{ marginBottom: 14 }}>
+            {lang === 'en' ? 'No Trace Yet' : '尚未运行'}
           </div>
-          <div className="viz-empty-foot">{lang === 'en' ? 'Start with your own implementation. A reference run preserves your draft and does not count as a draft pass.' : '建议先尝试独立实现。参考运行保留草稿，不计入草稿测试通过记录。'}</div>
+          <div style={{ display: 'inline-flex', gap: 8 }}>
+            <button type="button" className="btn" onClick={onOpenCode}>
+              {lang === 'en' ? 'Code' : '编写代码'}
+            </button>
+            <button type="button" className="btn btn-primary" disabled={running} onClick={onPreviewReference}>
+              {running ? (lang === 'en' ? 'Running...' : '计算中...') : (lang === 'en' ? 'Run Reference' : '运行参考实现')}
+            </button>
+          </div>
         </div>
       ) : (
         renderChart()

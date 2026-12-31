@@ -1,10 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Compartment, EditorState } from '@codemirror/state';
+import { EditorState } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { defaultKeymap, indentWithTab } from '@codemirror/commands';
 import { basicSetup } from 'codemirror';
-import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import { tags } from '@lezer/highlight';
 import { python } from '@codemirror/lang-python';
 import { GitCompare, Play, RotateCcw } from 'lucide-react';
 import type { DojoUnit, EvaluationResult } from '../types/dojo';
@@ -14,7 +12,6 @@ interface CodeWorkspaceProps {
   code: string;
   running: boolean;
   result: EvaluationResult | null;
-  theme: 'light' | 'dark';
   lang: 'zh' | 'en';
   onChangeCode: (next: string) => void;
   onRun: () => void;
@@ -23,32 +20,44 @@ interface CodeWorkspaceProps {
   onOpenDiff: () => void;
 }
 
-const editorPalette = (dark: boolean) => EditorView.theme({
-  '&': { color: dark ? '#e6edf3' : '#24374a', backgroundColor: dark ? '#161c26' : '#fdfcf9', height: '100%' },
-  '.cm-scroller': { lineHeight: '1.7' },
-  '.cm-content': { caretColor: dark ? '#9cbbe3' : '#245886', padding: '17px 8px 24px 0' },
-  '.cm-gutters': { backgroundColor: dark ? '#121721' : '#f2f0ea', color: dark ? '#98a4b5' : '#777d84', borderRight: '1px solid '+(dark ? '#2b3546' : '#e0ddd5'), paddingRight: '5px' },
-  '.cm-activeLineGutter': { backgroundColor: dark ? '#263142' : '#e8edf1', color: dark ? '#e8edf4' : '#22466f' },
-  '.cm-activeLine': { backgroundColor: dark ? '#202a38' : '#eef2f5' },
-  '&.cm-focused .cm-selectionBackground, ::selection': { backgroundColor: dark ? '#374b66' : '#cfdfeb' },
-  '.cm-cursor': { borderLeftColor: dark ? '#9cbbe3' : '#245886' },
-}, {dark});
-
-const editorSyntax = (dark: boolean) => syntaxHighlighting(HighlightStyle.define([
-  {tag: [tags.keyword, tags.modifier, tags.controlKeyword], color: dark ? '#a8c5fc' : '#274a91', fontWeight: '600'},
-  {tag: [tags.comment, tags.lineComment, tags.blockComment], color: dark ? '#a0adbc' : '#657467', fontStyle: 'italic'},
-  {tag: [tags.string, tags.special(tags.string)], color: dark ? '#a3cea2' : '#37684b'},
-  {tag: [tags.number, tags.bool, tags.null], color: dark ? '#f3c391' : '#8d4e25'},
-  {tag: [tags.function(tags.variableName), tags.definition(tags.variableName)], color: dark ? '#b6cdf2' : '#375e91'},
-  {tag: [tags.operator, tags.punctuation], color: dark ? '#c6cedc' : '#52606d'},
-]));
+const editorDarkTheme = EditorView.theme(
+  {
+    '&': {
+      color: '#e6edf3',
+      backgroundColor: '#0d1117',
+      height: '100%',
+    },
+    '.cm-content': {
+      caretColor: '#60a5fa',
+      padding: '10px 0',
+    },
+    '.cm-gutters': {
+      backgroundColor: '#080b10',
+      color: '#6e7681',
+      borderRight: '1px solid #1f2630',
+    },
+    '.cm-activeLineGutter': {
+      backgroundColor: '#161b22',
+      color: '#e6edf3',
+    },
+    '.cm-activeLine': {
+      backgroundColor: 'rgba(96, 165, 250, 0.06)',
+    },
+    '&.cm-focused .cm-selectionBackground, ::selection': {
+      backgroundColor: 'rgba(96, 165, 250, 0.28)',
+    },
+    '.cm-cursor': {
+      borderLeftColor: '#60a5fa',
+    },
+  },
+  { dark: true }
+);
 
 export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   unit,
   code,
   running,
   result,
-  theme,
   lang,
   onChangeCode,
   onRun,
@@ -57,7 +66,6 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   onOpenDiff,
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const themeCompartment = useRef(new Compartment());
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChangeCode);
   const onRunRef = useRef(onRun);
@@ -73,7 +81,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
       extensions: [
         basicSetup,
         python(),
-        themeCompartment.current.of([editorPalette(theme === 'dark'), editorSyntax(theme === 'dark')]),
+        editorDarkTheme,
         keymap.of([
           ...defaultKeymap,
           indentWithTab,
@@ -105,12 +113,6 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   }, [unit.id]);
 
   useEffect(() => {
-    viewRef.current?.dispatch({
-      effects: themeCompartment.current.reconfigure([editorPalette(theme === 'dark'), editorSyntax(theme === 'dark')]),
-    });
-  }, [theme]);
-
-  useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const currentDoc = view.state.doc.toString();
@@ -124,9 +126,11 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   return (
     <div className="ide-wrap">
       <div className="ide-toolbar">
-        <div className="editor-file"><div className="editor-file-type">PY</div><div><strong>solution.py</strong><small>{unit.folder}</small></div></div>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+          {unit.folder}/solution.py
+        </span>
 
-        <div className="ide-actions">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <button type="button" className="btn" onClick={onResetStarter} title={lang === 'en' ? 'Reset to starter template' : '重置为初始脚手架'}>
             <RotateCcw size={12} /> {lang === 'en' ? 'Reset' : '重置'}
           </button>
@@ -156,10 +160,10 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
 
       <div ref={hostRef} className="ide-editor-host" />
 
-      <div className="ide-console" aria-live="polite">
+      <div className="ide-console">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 7 }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
-            {lang === 'en' ? 'TEST RESULTS' : '评测结果'}
+            {lang === 'en' ? 'Test Output' : '测试输出'}
           </span>
           {result && (
             <span className={`run-pill ${result.source === 'reference' ? 'demo' : result.passed ? 'pass' : 'fail'}`}>
@@ -180,7 +184,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         )}
 
         {!result ? (
-          <div className="test-empty">
+          <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
             {lang === 'en' ? (
               <>Press <code className="inline-code">Ctrl/Cmd + Enter</code> or click Run to execute tests.</>
             ) : (
@@ -189,7 +193,6 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
           </div>
         ) : (
           <>
-            <div className="test-summary">{result.tests.filter(t => t.passed).length} / {result.tests.length} {lang === 'en' ? 'tests passed' : '项评测通过'}</div>
             {result.tests.map((t) => (
               <div key={t.id} className="test-row">
                 <span className={`test-badge ${t.passed ? 'pass' : 'fail'}`}>{t.passed ? 'PASS' : 'FAIL'}</span>
