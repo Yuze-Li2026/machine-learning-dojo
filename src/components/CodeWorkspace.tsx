@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { EditorState } from '@codemirror/state';
+import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { defaultKeymap, indentWithTab } from '@codemirror/commands';
 import { basicSetup } from 'codemirror';
@@ -57,6 +57,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   onOpenDiff,
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const themeCompartment = useRef(new Compartment());
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChangeCode);
   const onRunRef = useRef(onRun);
@@ -72,8 +73,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
       extensions: [
         basicSetup,
         python(),
-        editorPalette(theme === 'dark'),
-        editorSyntax(theme === 'dark'),
+        themeCompartment.current.of([editorPalette(theme === 'dark'), editorSyntax(theme === 'dark')]),
         keymap.of([
           ...defaultKeymap,
           indentWithTab,
@@ -102,7 +102,13 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     };
     // Re-create cleanly when switching units
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unit.id, theme]);
+  }, [unit.id]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: themeCompartment.current.reconfigure([editorPalette(theme === 'dark'), editorSyntax(theme === 'dark')]),
+    });
+  }, [theme]);
 
   useEffect(() => {
     const view = viewRef.current;

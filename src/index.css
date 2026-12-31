@@ -1767,3 +1767,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;transition-duration:0.01ms!important;animation-duration:0.01ms!important;}
 }
+
+.runtime-warning {font-size:11px;color:var(--terracotta);border:1px solid var(--border-strong);border-radius:4px;padding:3px 7px;font-weight:600;}
+.math-fallback {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;color:var(--vermilion);font:12px/1.5 var(--font-mono);}
+
+.engine-button:disabled {opacity:.65;cursor:not-allowed;}

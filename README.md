@@ -93,7 +93,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. Run only code that you trust: native mode and the CLI execute code with your current user's permissions. Do not expose the native server to other machines or use it to run untrusted submissions. The browser workbench does not need the native server. You can also double-click `start-dojo.bat` (Windows) or run `./start-dojo.sh` (macOS/Linux).
+Open `http://localhost:5173`. Run only code that you trust: native mode and the CLI execute code with your current user's permissions. Do not expose the native server to other machines or use it to run untrusted submissions. The browser workbench does not need the native server. Use the static Pages deployment when you want browser-only execution without access to the local native API. Browser execution is not a general-purpose security sandbox: code can access WebAssembly/browser capabilities in its Worker. Use only trusted code in local development, including the browser-runtime option. Native HTTP accepts only the session-authenticated proxy and limits concurrent evaluation to two runs. You can also double-click `start-dojo.bat` (Windows) or run `./start-dojo.sh` (macOS/Linux).
 
 ### Option 3: Terminal CLI & Verification Suite
 

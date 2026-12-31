@@ -46,6 +46,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Verify safe rendering and browser runtime timeout recovery
+        run: node scripts/test_browser_runtime.mjs
+
       - name: Sync web bundle, type-check TypeScript & build Vite Studio
         run: npm run build
 

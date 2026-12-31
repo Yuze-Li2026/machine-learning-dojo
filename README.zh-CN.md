@@ -88,7 +88,7 @@ npm ci
 npm run dev
 ```
 
-随后浏览器打开 `http://localhost:5173`。本地模式与 CLI 会以当前用户权限执行 Python，请仅运行可信代码，勿将原生执行服务暴露给其他机器，也不要用于评测陌生人的提交。在线浏览器模式不需要本地执行服务。Windows 用户也可直接双击 `start-dojo.bat`，macOS / Linux 用户可执行 `./start-dojo.sh`。
+随后浏览器打开 `http://localhost:5173`。本地模式与 CLI 会以当前用户权限执行 Python，请仅运行可信代码，勿将原生执行服务暴露给其他机器，也不要用于评测陌生人的提交。在线浏览器模式不需要本地执行服务；使用静态 Pages 可以避免接触本地原生 API。浏览器执行不是通用安全沙箱，代码可以使用 Worker 中的浏览器能力。本地开发模式（包括切换到浏览器运行时）只运行可信代码。原生服务仅接收会话认证代理的请求，最多同时执行两个任务。Windows 用户也可直接双击 `start-dojo.bat`，macOS / Linux 用户可执行 `./start-dojo.sh`。
 
 ### 方式二：构建零安装静态版（GitHub Pages / Pyodide WASM）
 

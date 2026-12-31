@@ -75,6 +75,7 @@ export default function App() {
   const [running, setRunning] = useState(false);
 
   const debounceRef = useRef<number | null>(null);
+  const runInFlightRef = useRef(false);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 1040px)');
@@ -170,6 +171,14 @@ export default function App() {
       paramsToUse: Record<string, number | string>,
       source: 'user' | 'reference' = 'user'
     ) => {
+      // Acquire synchronously: keyboard shortcuts and queued parameter updates
+      // can arrive before React has committed disabled controls.
+      if (runInFlightRef.current) return;
+      runInFlightRef.current = true;
+      if (debounceRef.current !== null) {
+        window.clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
       setRunning(true);
       try {
         const rawRes = await dojoEngine.evaluate(targetUnit.id, codeToRun, paramsToUse);
@@ -209,6 +218,7 @@ export default function App() {
           },
         }));
       } finally {
+        runInFlightRef.current = false;
         setRunning(false);
       }
     },
@@ -256,6 +266,7 @@ export default function App() {
         const source = prevRes.source === 'reference' ? 'reference' : 'user';
         if (debounceRef.current) window.clearTimeout(debounceRef.current);
         debounceRef.current = window.setTimeout(() => {
+          debounceRef.current = null;
           const code = source === 'reference' ? unit.reference_code : (codeByUnit[unit.id] ?? unit.starter_code);
           void executeUnit(unit, code, nextParams, source);
         }, 180);
@@ -265,6 +276,7 @@ export default function App() {
   );
 
   const handleToggleEngine = useCallback(async () => {
+    if (runInFlightRef.current) return;
     const target = engineStatus.mode === 'local' ? 'pyodide' : 'local';
     try {
       await dojoEngine.switchMode(target);
@@ -338,6 +350,7 @@ export default function App() {
           <button
             type="button"
             className="top-link-btn engine-button"
+            disabled={running}
             onClick={handleToggleEngine}
             title={engineStatus.detail}
             aria-label={lang === 'en' ? `Engine: ${engineShort}. Switch runtime` : `执行引擎：${engineShort}。切换引擎`}
@@ -393,6 +406,7 @@ export default function App() {
                 <span>{unit.estimated_minutes} {lang === 'en' ? 'min · estimated' : '分钟 · 预计'}</span>
                 <span>{unit.implementation_tasks.length} {lang === 'en' ? 'implementation tasks' : '项实现任务'}</span>
                 {currentDataset && <span>{currentDataset.instances.toLocaleString()} {lang === 'en' ? 'data rows' : '数据行'}</span>}
+                {dojoEngine.isLocalAvailable() && <span className="runtime-warning" title={lang === 'en' ? 'Local dev runs with your OS user privileges, including access to the native API. It is not a security sandbox.' : '本地开发以当前用户权限运行，并可访问原生 API，不是安全沙箱。'}>{lang === 'en' ? 'Local dev · trusted code only' : '本地开发 · 仅可信代码'}</span>}
               </div>
             </div>
             <div className="unit-overview-actions">
